@@ -25,6 +25,41 @@
     !
 
 
+[Unreleased]
+============
+
+**Changed**
+
+  - Requires ``scaldys-project`` 0.40.0 or later (was 0.36.0).
+  - ``scaldys-project.toml`` sets ``deployment_mode`` in ``[app]`` (for every
+    platform) instead of ``[windows]``: from ``scaldys-project`` 0.50.0 the
+    mode is required, in ``[app]`` or in each of ``[windows]`` and
+    ``[linux]``, and a file with ``[windows]`` alone stops every command.
+    The file is rewritten as ``scaldys-project config new`` writes it: the
+    settings of the template, the other keys commented out with their
+    defaults, and a link to the configuration reference.  The old comments
+    described ``scaldys-project`` itself and commands that no longer exist.
+  - The default ``SourceDir`` and ``OutputDir`` of the Inno Setup script use
+    the artifacts layout of ``scaldys-project`` 0.40.0
+    (``artifacts/windows-x86_64/portable`` and ``.../installer``); they only
+    matter when ``ISCC`` is run by hand, since ``scaldys-project`` passes
+    both.  Its header no longer calls ``pyinstaller`` the default mode.
+
+**Docs**
+
+  - The Markdown formatting page describes the ``scaldys-project`` commands
+    (``ci markdown``, ``format markdown``, ``ci all``, ``format all``),
+    ``[format] markdown_targets``, the drift warning against
+    ``.github/workflows/ci.yml`` and the GitLab pipeline; it showed only
+    ``mdformat`` run by hand.
+  - ``scaldys-project clean all`` replaces ``scaldys-project build clean``,
+    which no longer exists, in the README, the project layout page and the
+    publishing page.  The project layout page shows
+    ``artifacts/windows-x86_64/``.
+  - The README says ``deployment_mode`` is set in ``[app]`` and is required,
+    and no longer calls ``pyinstaller`` the default.
+
+
 [0.31.0] - 2026-11-03
 =====================
 

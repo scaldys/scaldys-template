@@ -37,8 +37,9 @@ Guide summaries
     build output is written.
 
 :ref:`markdown_formatting_guide`
-    Why mdformat is used for Markdown, how target files are scoped, and how
-    the same check runs in GitHub Actions CI.
+    Why mdformat is used for Markdown, how ``[format] markdown_targets``
+    scopes the files, the ``scaldys-project ci markdown`` and
+    ``format markdown`` commands, and how the same check runs in CI.
 
 :ref:`logging_guide`
     How the JSON Lines structured logging system works: the handler chain,

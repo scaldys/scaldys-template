@@ -136,7 +136,7 @@ The command validates the contents of ``dist/`` before uploading:
 - Refuses to publish a pure-Python wheel (platform tag ``none-any``) to
   prevent accidental source code exposure.
 - Refuses to publish if multiple binary wheels are found — run
-  ``scaldys-project build clean`` then ``scaldys-project build all`` to
+  ``scaldys-project clean all`` then ``scaldys-project build all`` to
   produce a clean build.
 - Calls ``uv publish <wheel>`` on the validated binary wheel.
 

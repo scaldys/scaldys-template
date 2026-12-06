@@ -258,12 +258,12 @@ when you create a new release. See the workflow file at
 This template includes a dedicated Windows build system managed by the
 `scaldys-project` CLI command installed by `uv sync`.
 
-**Deployment modes** — controlled by `deployment_mode` in
-`scaldys-project.toml`:
+**Deployment modes** — controlled by `[app] deployment_mode` in
+`scaldys-project.toml` (required):
 
 | Mode | What it builds | When to use |
 | ----------------------- | ----------------------------------------------------------------- | ------------------------------------- |
-| `pyinstaller` (default) | PyInstaller exe + Inno Setup installer | Most applications |
+| `pyinstaller` | PyInstaller exe + Inno Setup installer | Most applications |
 | `pyruntime` | Binary wheel + Inno Setup installer with a managed Python runtime | Apps that coexist with Quarto/Jupyter |
 | `wheel_only` | Binary wheel only, no installer | Apps distributed via pip/uv |
 
@@ -294,7 +294,7 @@ scaldys-project build docs
 scaldys-project build windows
 
 # Remove build/, dist/ and artifacts/
-scaldys-project build clean
+scaldys-project clean all
 
 # Verify project compliance
 scaldys-project check

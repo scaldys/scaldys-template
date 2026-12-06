@@ -3,11 +3,11 @@
 ; The active mode is set via deployment_mode in scaldys-project.toml and controls
 ; which preprocessor defines scaldys-project passes to ISCC at build time.
 ;
-;   Mode 1 -- pyinstaller (default, no extra define passed):
+;   Mode 1 -- pyinstaller (no extra define passed):
 ;     The installer deploys the PyInstaller-frozen executable tree bundled in
-;     artifacts/portable/.  No Python runtime is installed alongside it.
+;     artifacts/windows-x86_64/portable/.  No Python runtime is installed alongside it.
 ;     Launcher scripts detect <app>.exe in bin/ and call it directly.
-;     Set in scaldys-project.toml:  deployment_mode = "pyinstaller"
+;     Set in scaldys-project.toml:  [app] deployment_mode = "pyinstaller"
 ;
 ;   Mode 2 -- pyruntime (/DPyruntimeMode=1):
 ;     PyInstaller is not used.  The installer deploys a managed Python virtual
@@ -15,16 +15,16 @@
 ;     scripts activate that environment rather than calling a frozen executable.
 ;     Use this mode when the application must coexist with tools such as Quarto
 ;     that require a real Python interpreter.
-;     Set in scaldys-project.toml:  deployment_mode = "pyruntime"
+;     Set in scaldys-project.toml:  [app] deployment_mode = "pyruntime"
 ;     Within Mode 2, two sub-modes are available:
 ;       Online  (default): uv downloads Python and installs the wheel at install time.
 ;       Offline (/DPythonRuntimeDir=<path>): a pre-built venv is bundled in setup.exe.
-;         Set in scaldys-project.toml:  bundle_pyruntime = true
+;         Set in scaldys-project.toml:  [app] bundle_pyruntime = true
 ;
 ;   Mode 3 -- wheel_only:
 ;     This file is NOT used.  scaldys-project skips Inno Setup entirely and
 ;     only produces a binary wheel in dist/.  No installer is built.
-;     Set in scaldys-project.toml:  deployment_mode = "wheel_only"
+;     Set in scaldys-project.toml:  [app] deployment_mode = "wheel_only"
 
 #define MyAppName "Scaldys-Template"
 #define MyAppVersion ""
@@ -37,7 +37,7 @@
 #define MyAppIconName "scaldys-template.ico"
 
 #ifndef SourceDir
-  #define SourceDir "..\..\artifacts\portable"
+  #define SourceDir "..\..\artifacts\windows-x86_64\portable"
 #endif
 
 ; Determine PythonRuntime install mode (only relevant when PyruntimeMode is set).
@@ -64,7 +64,7 @@ AppUpdatesURL={#MyAppURL}
 DefaultDirName={pf}\Scaldys-Template
 DefaultGroupName=Scaldys-Template
 UsePreviousGroup=no
-OutputDir=..\..\artifacts\installer
+OutputDir=..\..\artifacts\windows-x86_64\installer
 OutputBaseFilename=setup
 Compression=lzma
 SolidCompression=yes

@@ -1472,12 +1472,16 @@ wheels = [
 
 [[package]]
 name = "scaldys-project"
-version = "0.36.0"
-source = { editable = "../../scaldys-project" }
+version = "0.40.0"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "packaging" },
     { name = "rich" },
     { name = "typer" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/39/4e/aeaecd44901c876516837b23826a515629f5d11db1a12dd4a7768b6da12e/scaldys_project-0.40.0.tar.gz", hash = "sha256:b7f0c33609c7262c6e76864a500a1050866c6badf89793c0d3046b43dfbadf83", size = 95760, upload-time = "2026-12-05T17:43:30.739Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/94/b8/b042e94e35022d98e1fb7aa0091b2e52fdf8bfe5bbb4379e212be614fdad/scaldys_project-0.40.0-py3-none-any.whl", hash = "sha256:adfc50e48f97b02b1a32294048f65ba0c18ef90eb8332e1d0bfdc37de9b56e5d", size = 80316, upload-time = "2026-12-05T17:43:29.893Z" },
 ]
 
 [package.optional-dependencies]
@@ -1491,34 +1495,6 @@ docs = [
 ]
 windows = [
     { name = "pyinstaller" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "cython", marker = "extra == 'cython'", specifier = ">=3.3.1" },
-    { name = "packaging", specifier = ">=26.3" },
-    { name = "pyinstaller", marker = "extra == 'windows'", specifier = ">=6.22.3" },
-    { name = "rich", specifier = ">=15.0.0" },
-    { name = "setuptools", marker = "extra == 'cython'", specifier = ">=84.2.1" },
-    { name = "sphinx", marker = "extra == 'docs'", specifier = ">=9.2.0" },
-    { name = "sphinx-rtd-theme", marker = "extra == 'docs'", specifier = ">=3.1.0" },
-    { name = "typer", specifier = ">=0.27.3" },
-]
-provides-extras = ["cython", "windows", "docs"]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "cython", specifier = ">=3.3.1" },
-    { name = "mdformat", specifier = ">=1.0.0" },
-    { name = "pyinstaller", specifier = ">=6.22.3" },
-    { name = "pyright", specifier = ">=1.1.414" },
-    { name = "pytest", specifier = ">=9.2.0" },
-    { name = "pytest-cov", specifier = ">=7.1.0" },
-    { name = "ruff", specifier = ">=0.17.3" },
-    { name = "setuptools", specifier = ">=84.2.1" },
-    { name = "sphinx", specifier = ">=9.2.0" },
-    { name = "sphinx-lint", specifier = ">=1.0.2" },
-    { name = "sphinx-rtd-theme", specifier = ">=3.1.0" },
 ]
 
 [[package]]
@@ -1589,7 +1565,7 @@ dev = [
     { name = "pytest-cov", specifier = ">=7.1.0" },
     { name = "pytest-mock", specifier = ">=3.17.0" },
     { name = "ruff", specifier = ">=0.17.3" },
-    { name = "scaldys-project", extras = ["cython", "docs", "windows"], editable = "../../scaldys-project" },
+    { name = "scaldys-project", extras = ["cython", "docs", "windows"], specifier = ">=0.40.0" },
     { name = "sphinx", specifier = ">=9.2.0" },
     { name = "sphinx-lint", specifier = ">=1.0.2" },
     { name = "sphinx-rtd-theme", specifier = ">=3.1.0" },

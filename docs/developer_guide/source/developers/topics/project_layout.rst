@@ -163,12 +163,14 @@ When ``scaldys-project`` runs the Windows distribution pipeline, it writes:
         scaldys_template-x.y.z-cp313-cp313-win_amd64.whl   # Binary distribution wheel
 
     artifacts/
-    ├── portable/       # Staged distribution tree (pyinstaller/pyruntime modes)
-    ├── installer/      # Windows installer (pyinstaller/pyruntime modes)
+    ├── windows-x86_64/
+    │   ├── portable/   # Staged distribution tree (pyinstaller/pyruntime modes)
+    │   ├── installer/  # Windows installer (pyinstaller/pyruntime modes)
+    │   └── pyruntime/  # Pre-built Python environment (pyruntime offline mode)
     └── documentation/  # Standalone documentation copy (if public_doc_dirs is set)
 
 All build directories are excluded from git and cleaned by
-``scaldys-project build clean``.
+``scaldys-project clean all``.
 
 
 Configuration files
