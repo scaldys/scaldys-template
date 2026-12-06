@@ -6,6 +6,27 @@ please see the [CHANGELOG](./CHANGELOG).
 
 ---
 
+## [0.40.0] - 2026-12-06
+
+This release brings the template in line with **scaldys-project 0.50.0**, which
+now requires an explicit deployment mode. Projects created from the template
+build out of the box with the latest tooling.
+
+- **Tooling Update**: Requires `scaldys-project` 0.50.0 or later.
+- **Deployment Mode**: `deployment_mode` is now set once in the `[app]` section
+  of `scaldys-project.toml` and applies to every platform. Configurations that
+  set it only under `[windows]` must be updated.
+- **Cleaner Configuration**: `scaldys-project.toml` follows the layout written by
+  `scaldys-project config new`, with every other option listed, commented out
+  with its default, and a link to the configuration reference.
+- **Windows Installer**: The Inno Setup script uses the new artifacts layout
+  (`artifacts/windows-x86_64/portable` and `.../installer`).
+- **Documentation**: The README and developer guide describe the current
+  `scaldys-project` commands, such as `ci markdown`, `format all` and
+  `clean all`, which replaces the removed `build clean`.
+
+---
+
 ## [0.12.0] - 2026-08-04
 
 This release focuses on **CI/CD automation**, **GUI stability**, and

@@ -25,12 +25,12 @@
     !
 
 
-[Unreleased]
-============
+[0.40.0] - 2026-12-06
+=====================
 
 **Changed**
 
-  - Requires ``scaldys-project`` 0.40.0 or later (was 0.36.0).
+  - Requires ``scaldys-project`` 0.50.0 or later (was 0.36.0).
   - ``scaldys-project.toml`` sets ``deployment_mode`` in ``[app]`` (for every
     platform) instead of ``[windows]``: from ``scaldys-project`` 0.50.0 the
     mode is required, in ``[app]`` or in each of ``[windows]`` and
