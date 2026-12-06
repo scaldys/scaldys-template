@@ -1472,16 +1472,16 @@ wheels = [
 
 [[package]]
 name = "scaldys-project"
-version = "0.40.0"
+version = "0.50.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "packaging" },
     { name = "rich" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/39/4e/aeaecd44901c876516837b23826a515629f5d11db1a12dd4a7768b6da12e/scaldys_project-0.40.0.tar.gz", hash = "sha256:b7f0c33609c7262c6e76864a500a1050866c6badf89793c0d3046b43dfbadf83", size = 95760, upload-time = "2026-12-05T17:43:30.739Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/44/2c/5bac4bc292a6360ef81ac2290ab7cff3cf709df5ad0b83c5c348bccc7dd8/scaldys_project-0.50.0.tar.gz", hash = "sha256:cb6613f8aa25d3bbe1b1556aa8c50feb0af31f49106f760b2e68eee11be64659", size = 117051, upload-time = "2026-12-06T17:26:57.781Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/94/b8/b042e94e35022d98e1fb7aa0091b2e52fdf8bfe5bbb4379e212be614fdad/scaldys_project-0.40.0-py3-none-any.whl", hash = "sha256:adfc50e48f97b02b1a32294048f65ba0c18ef90eb8332e1d0bfdc37de9b56e5d", size = 80316, upload-time = "2026-12-05T17:43:29.893Z" },
+    { url = "https://files.pythonhosted.org/packages/bd/58/a4c9d0d712a3ebd4700c0685c48b0c98fd2ae5cc343d84cc8d1ddd9d8de2/scaldys_project-0.50.0-py3-none-any.whl", hash = "sha256:b0c27d8a8fc37a2113819de4867c6c4fc631c14f3a5df60c2e89dec93b069ff2", size = 95256, upload-time = "2026-12-06T17:26:56.855Z" },
 ]
 
 [package.optional-dependencies]
@@ -1565,7 +1565,7 @@ dev = [
     { name = "pytest-cov", specifier = ">=7.1.0" },
     { name = "pytest-mock", specifier = ">=3.17.0" },
     { name = "ruff", specifier = ">=0.17.3" },
-    { name = "scaldys-project", extras = ["cython", "docs", "windows"], specifier = ">=0.40.0" },
+    { name = "scaldys-project", extras = ["cython", "docs", "windows"], specifier = ">=0.50.0" },
     { name = "sphinx", specifier = ">=9.2.0" },
     { name = "sphinx-lint", specifier = ">=1.0.2" },
     { name = "sphinx-rtd-theme", specifier = ">=3.1.0" },
