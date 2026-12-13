@@ -58,7 +58,7 @@ Left untouched in the template:
   (``scaldys-project ci doclint``).
 
 See the `scaldys-project configuration reference
-<https://scaldys.github.io/scaldys-project/users/topics/configuration.html>`_
+<https://scaldys.github.io/scaldys-project/topics/configuration.html>`_
 for every key of ``[format]``.
 
 

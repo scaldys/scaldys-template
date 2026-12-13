@@ -3,7 +3,7 @@
 # scaldys-project reads it for every command.  deployment_mode is required
 # (here in [app], for every platform); every other key has a default and is
 # shown commented out where it is not set.  Every key is described in
-# https://scaldys.github.io/scaldys-project/users/topics/configuration.html
+# https://scaldys.github.io/scaldys-project/topics/configuration.html
 
 [app]
 # How the application is distributed, on every platform (required):
