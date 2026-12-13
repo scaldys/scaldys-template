@@ -28,6 +28,18 @@
 [Unreleased]
 ============
 
+**Changed**
+
+  - PyInstaller hooks: moved from ``packaging/hooks/`` into the package,
+    ``src/scaldys_template/_pyinstaller/hooks/``, so they ship in the wheel.
+    PyInstaller finds them through the new ``pyinstaller40`` entry point
+    ``hook-dirs`` (``scaldys_template._pyinstaller:get_hook_dirs``) wherever
+    the package is installed; an application that freezes the package as a
+    library needs no copy of them.  ``hooks/`` is package data, not a
+    package, so its hooks never become hidden imports.  It works with any
+    ``scaldys-project``: PyInstaller finds the hooks itself.  Tests: the entry point, the package data, PyInstaller's
+    discovery of the folder and the hooks in the wheel.
+
 **Docs**
 
   - The developer guide no longer has the API pages generated once by

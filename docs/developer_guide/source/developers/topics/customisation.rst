@@ -32,11 +32,11 @@ Then rename the package directory::
 
     mv src/scaldys_template src/<yourpackage>
 
-Then rename the PyInstaller hook file:
+Then rename the PyInstaller hook file, now in the renamed package:
 
 .. code-block:: text
 
-    mv packaging/hooks/hook-scaldys_template.py packaging/hooks/hook-<yourpackage>.py
+    mv src/<yourpackage>/_pyinstaller/hooks/hook-scaldys_template.py src/<yourpackage>/_pyinstaller/hooks/hook-<yourpackage>.py
 
 And update the ``_package_name`` variable inside it to match your new
 package name.
@@ -48,6 +48,8 @@ Update ``pyproject.toml``:
 * ``[project.scripts]`` — the CLI entry point name and module path.
 * ``[tool.setuptools.packages.find] include`` — must match your new directory
   name.
+* ``[project.entry-points.pyinstaller40] hook-dirs`` — ``<yourpackage>._pyinstaller:get_hook_dirs``,
+  and the key of ``[tool.setuptools.package-data]``.
 * ``[tool.ruff] target-version`` — keep at ``py313`` unless you change the
   Python requirement.
 

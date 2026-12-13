@@ -39,6 +39,11 @@ svg = [
 [project.scripts]
 scaldys-template = "scaldys_template.__main__:main"
 
+[project.entry-points.pyinstaller40]
+# The PyInstaller hooks of the package, in its wheel (scaldys_template/_pyinstaller/hooks):
+# PyInstaller finds them wherever the package is installed.
+hook-dirs = "scaldys_template._pyinstaller:get_hook_dirs"
+
 [build-system]
 requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
@@ -50,7 +55,8 @@ include = ["scaldys_template*"]
 [tool.setuptools.package-data]
 # Without tk/assets/..., the assets will not be included in the Python environment's site-packages,
 # and the GUI will fail when launched via python -m scaldys_template gui or the installed script.
-scaldys_template = ["py.typed", "tk/assets/fa/*.svg"]
+# _pyinstaller/hooks/*.py: the PyInstaller hooks (a folder, not a package).
+scaldys_template = ["py.typed", "tk/assets/fa/*.svg", "_pyinstaller/hooks/*.py"]
 
 [dependency-groups]
 dev = [

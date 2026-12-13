@@ -26,9 +26,8 @@ Repository root
     │   └── user_guide/         # User-facing documentation (Sphinx)
     ├── examples/               # Usage examples (Markdown)
     ├── licenses/               # Third-party dependency licence files
-    ├── packaging/              # Packaging scripts, hooks, and Windows installer files
+    ├── packaging/              # Packaging scripts and Windows installer files
     │   ├── build_it.bat        # Convenience Windows build script
-    │   ├── hooks/              # PyInstaller hooks (hook-scaldys_template.py, etc.)
     │   └── windows/            # Inno Setup scripts for the Windows installer
     ├── src/                    # All Python source code
     ├── tests/                  # Pytest test suite
@@ -52,6 +51,12 @@ Source tree (``src/``)
         ├── __init__.py         # Re-exports: from scaldys_template.cli import *; from scaldys_template.common import *
         ├── __main__.py         # Application lifecycle entry point
         ├── py.typed            # PEP 561 marker — package ships inline types
+        ├── _pyinstaller/       # PyInstaller hooks, shipped in the wheel (see below)
+        │   ├── __init__.py     # get_hook_dirs(): entry point pyinstaller40 hook-dirs
+        │   └── hooks/          # A folder, not a package
+        │       ├── hook-scaldys_template.py
+        │       ├── hook-tksvg.py
+        │       └── hook-ttkbootstrap.py
         ├── cli/
         │   ├── __init__.py
         │   ├── cli.py          # Typer app, HeaderGroup, app callback (setup_logging)
@@ -84,10 +89,6 @@ Packaging tree (``packaging/``)
 
     packaging/
     ├── build_it.bat                 # Convenience build script
-    ├── hooks/                       # PyInstaller hooks
-    │   ├── hook-scaldys_template.py
-    │   ├── hook-tksvg.py
-    │   └── hook-ttkbootstrap.py
     └── windows/                     # Inno Setup & Windows installer assets
         ├── scaldys-template.ico
         ├── scaldys-template.iss
@@ -95,12 +96,25 @@ Packaging tree (``packaging/``)
         ├── scaldys-template_powershell.ps1
         └── setup_pyruntime.ps1
 
-The ``packaging/hooks/`` directory contains PyInstaller hooks for libraries
-that do not ship their own (like ``tksvg`` and ``ttkbootstrap``).  It also
-includes ``hook-scaldys_template.py``, which ensures all package data files
-inside ``scaldys_template/`` are automatically collected into the frozen
-executable.  This file is project-specific and must be named correctly for
-PyInstaller to discover it.
+``packaging/`` holds only what the build of this repository uses.  The
+PyInstaller hooks are part of the package, in ``src/scaldys_template/_pyinstaller/hooks/``,
+and travel in its wheel:
+
+* ``hook-scaldys_template.py`` collects the submodules, the metadata and the
+  package data of ``scaldys_template`` into the frozen executable;
+* ``hook-tksvg.py`` and ``hook-ttkbootstrap.py`` are hooks for libraries that
+  do not ship their own.
+
+PyInstaller finds the folder through the ``pyinstaller40`` entry point
+``hook-dirs`` in ``pyproject.toml`` (``scaldys_template._pyinstaller:get_hook_dirs``),
+wherever the package is installed: the build needs no ``--additional-hooks-dir``,
+and an application that freezes the package as a library needs no copy of its
+hooks.  ``hooks/`` has no ``__init__.py`` and is declared as package data
+(``"_pyinstaller/hooks/*.py"``), so ``collect_submodules`` never turns a hook into a
+hidden import.  A hook only takes effect once the package is installed with its
+entry point: run ``uv sync`` after changing ``pyproject.toml``.
+``tests/unit/_pyinstaller/`` and ``tests/integration/test_pyinstaller_build_hooks.py``
+check the layout.
 
 
 Test tree (``tests/``)
