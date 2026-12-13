@@ -1,8 +1,8 @@
 .. _signal_analyzer_dev_guide:
 
-***********************
+************************
 Signal Analyzer — Design
-***********************
+************************
 
 The Signal Analyzer is the primary example application in this template.  It
 demonstrates a production-representative pattern for a desktop scientific tool:

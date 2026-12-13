@@ -25,6 +25,20 @@
     !
 
 
+[Unreleased]
+============
+
+**Docs**
+
+  - The developer guide no longer has the API pages generated once by
+    ``sphinx-apidoc`` (``modules.rst``, ``scaldys_template*.rst``): they were
+    in no table of contents, rendered empty (autodoc is not enabled) and
+    covered 12 of the 35 modules. The *Module Index* link goes with them.
+  - Both guides build without warnings: title over- and underlines fixed.
+  - The link to the ``scaldys-project`` configuration reference points to
+    its new address (``/topics/configuration.html``).
+
+
 [0.40.0] - 2026-12-06
 =====================
 

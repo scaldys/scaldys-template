@@ -1,8 +1,8 @@
 .. _async_processing_guide:
 
-***********************
+*************************
 Async Processing Pipeline
-***********************
+*************************
 
 ``core/async_processor.py`` is a fully documented reference implementation
 showing how to run concurrent async work from a synchronous Typer command.
