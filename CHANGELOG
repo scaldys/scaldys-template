@@ -85,6 +85,8 @@
 
 **Docs**
 
+  - ``licenses/README.md`` indexes every direct dependency (24, was 11),
+    with licence and source taken from the installed package metadata.
   - The developer guide no longer has the API pages generated once by
     ``sphinx-apidoc`` (``modules.rst``, ``scaldys_template*.rst``): they were
     in no table of contents, rendered empty (autodoc is not enabled) and
