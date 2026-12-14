@@ -23,12 +23,11 @@ from typing import Any
 import ttkbootstrap as tb
 from ttkbootstrap.constants import BOTH, CENTER, HEADINGS, YES, X
 
-from scaldys_template.__about__ import PACKAGE_NAME
 from scaldys_template.core.signal_engine import FFTResult, SignalData, SignalMetrics
 
 __all__ = ["ResultsTableFrame"]
 
-logger = logging.getLogger(PACKAGE_NAME)
+logger = logging.getLogger(__name__)
 
 # Maximum rows shown in the Time Domain tab (downsampled for speed).
 _MAX_DISPLAY_ROWS = 2000

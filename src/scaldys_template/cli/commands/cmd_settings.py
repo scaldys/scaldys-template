@@ -6,13 +6,13 @@ from pydantic import ValidationError
 from rich.console import Console
 from rich.panel import Panel
 
-from scaldys_template.__about__ import APP_NAME, PACKAGE_NAME
+from scaldys_template.__about__ import APP_NAME
 from scaldys_template.cli.settings import AppSettings
 
 __all__ = ["log"]
 
 
-logger = logging.getLogger(PACKAGE_NAME)
+logger = logging.getLogger(__name__)
 console = Console()
 err_console = Console(stderr=True)
 

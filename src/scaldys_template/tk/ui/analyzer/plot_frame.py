@@ -29,13 +29,12 @@ from matplotlib.backends._backend_tk import NavigationToolbar2Tk
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 
-from scaldys_template.__about__ import PACKAGE_NAME
 from scaldys_template.core.signal_engine import FFTResult, SignalData
 from scaldys_template.core.signal_model import SignalParameters
 
 __all__ = ["PlotFrame"]
 
-logger = logging.getLogger(PACKAGE_NAME)
+logger = logging.getLogger(__name__)
 
 # Number of time-domain points rendered in the plot (downsampled for speed).
 _MAX_PLOT_POINTS = 4000

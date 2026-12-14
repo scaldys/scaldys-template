@@ -41,14 +41,14 @@ from rich.progress import (
 )
 from rich.table import Table
 
-from scaldys_template.__about__ import APP_NAME, PACKAGE_NAME, VERSION
+from scaldys_template.__about__ import APP_NAME, VERSION
 from scaldys_template.common.shutdown import shutdown_requested
 from scaldys_template.core.async_processor import ProcessingResult, process_items
 from scaldys_template.core.database import DatabaseConfig, DatabaseConnection, transaction
 
 __all__ = ["process"]
 
-logger = logging.getLogger(PACKAGE_NAME)
+logger = logging.getLogger(__name__)
 console = Console()
 err_console = Console(stderr=True)
 

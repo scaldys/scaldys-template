@@ -11,7 +11,7 @@ from scaldys_template.__about__ import APP_NAME, ORGANIZATION_NAME, PACKAGE_NAME
 __all__ = ["AppLocation"]
 
 
-logger = logging.getLogger(PACKAGE_NAME)
+logger = logging.getLogger(__name__)
 
 APP_PATH = Path(__file__).parent.parent
 FROZEN_APP_PATH = Path(sys.argv[0]).parent
@@ -61,10 +61,10 @@ class AppLocation:
         else:
             raise ValueError(f"Unknown directory type: {dir_type}")
 
-        logger.debug(f"Path: {path}")
-        logger.debug(f"Frozen App Path: {FROZEN_APP_PATH}")
-        logger.debug(f"App Path: {APP_PATH}")
-        logger.debug(f"App DataPath: {app_data_path}")
+        logger.debug("Path: %s", path)
+        logger.debug("Frozen App Path: %s", FROZEN_APP_PATH)
+        logger.debug("App Path: %s", APP_PATH)
+        logger.debug("App DataPath: %s", app_data_path)
 
         return path.resolve()
 

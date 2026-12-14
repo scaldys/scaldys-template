@@ -18,7 +18,6 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from scaldys_template.__about__ import PACKAGE_NAME
 from scaldys_template.core.signal_model import (
     NoiseType,
     SignalParameters,
@@ -35,7 +34,7 @@ __all__ = [
     "generate_signal",
 ]
 
-logger = logging.getLogger(PACKAGE_NAME)
+logger = logging.getLogger(__name__)
 
 # Floating-point floor used before log10 to avoid -inf in magnitude array.
 _LOG_FLOOR = 1e-12

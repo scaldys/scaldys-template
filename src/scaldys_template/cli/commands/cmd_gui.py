@@ -27,7 +27,7 @@ from scaldys_template.__about__ import APP_NAME, PACKAGE_NAME
 
 __all__ = ["gui"]
 
-logger = logging.getLogger(PACKAGE_NAME)
+logger = logging.getLogger(__name__)
 
 # Environment variable used internally to distinguish the spawned worker
 # process from the launcher process, avoiding infinite recursion.

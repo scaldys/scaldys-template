@@ -54,6 +54,8 @@ __all__: list[str] = []
 # Module-level logger (used by crash hook; relies on pre-init fallback until
 # cli.py callback calls setup_logging)
 # ---------------------------------------------------------------------------
+# Not getLogger(__name__): under `python -m scaldys_template` this module's name is
+# "__main__", outside the package logger that setup_logging() configures.
 logger = logging.getLogger(PACKAGE_NAME)
 
 

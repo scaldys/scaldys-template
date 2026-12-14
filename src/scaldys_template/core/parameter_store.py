@@ -12,7 +12,6 @@ import json
 import logging
 from pathlib import Path
 
-from scaldys_template.__about__ import PACKAGE_NAME
 from scaldys_template.common.app_location import AppLocation
 from scaldys_template.core.signal_model import SignalParameters
 
@@ -22,7 +21,7 @@ __all__ = [
     "save_parameters",
 ]
 
-logger = logging.getLogger(PACKAGE_NAME)
+logger = logging.getLogger(__name__)
 
 _DEFAULT_FILENAME = "signal_parameters.json"
 

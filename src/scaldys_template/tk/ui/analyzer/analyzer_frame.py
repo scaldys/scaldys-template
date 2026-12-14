@@ -28,7 +28,6 @@ from typing import Any, Literal
 import ttkbootstrap as tb
 from ttkbootstrap.constants import BOTH, LEFT, YES, X  # BOTH, BOTTOM, LEFT, RIGHT, TOP, X, YES
 
-from scaldys_template.__about__ import PACKAGE_NAME
 from scaldys_template.core.signal_engine import (
     FFTResult,
     SignalData,
@@ -44,7 +43,7 @@ from scaldys_template.tk.ui.analyzer.signal_parameters_frame import SignalParame
 
 __all__ = ["AnalyzerFrame"]
 
-logger = logging.getLogger(PACKAGE_NAME)
+logger = logging.getLogger(__name__)
 
 # Result queue item types
 _ResultOk = tuple[Literal["ok"], SignalData, FFTResult, SignalMetrics, SignalParameters]

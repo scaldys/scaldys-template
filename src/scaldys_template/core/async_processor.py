@@ -35,11 +35,9 @@ import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from scaldys_template.__about__ import PACKAGE_NAME
-
 __all__ = ["ProcessingResult", "process_items"]
 
-logger = logging.getLogger(PACKAGE_NAME)
+logger = logging.getLogger(__name__)
 
 # Batch size for cooperative shutdown checks.  The pipeline processes items in
 # groups of this size; between batches it checks the stop event.

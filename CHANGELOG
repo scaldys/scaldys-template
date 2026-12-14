@@ -50,6 +50,12 @@
 
 **Changed**
 
+  - Faster start-up: importing the CLI no longer loads numpy; ``analyze``
+    imports the signal engine when it runs (a test keeps it that way).
+  - Each module logs to ``logging.getLogger(__name__)`` (a child of the
+    package logger that ``setup_logging()`` configures), except
+    ``__main__.py``; log calls pass their values as arguments, not
+    f-strings.
   - Requires ``scaldys-project`` 0.60.0 or later (was 0.50.0), which provides
     ``ci audit`` and finds the PyInstaller hooks in the package.
 

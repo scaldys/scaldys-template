@@ -51,11 +51,9 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Self
 
-from scaldys_template.__about__ import PACKAGE_NAME
-
 __all__ = ["ConnectionPool", "DatabaseConfig", "DatabaseConnection", "transaction"]
 
-logger = logging.getLogger(PACKAGE_NAME)
+logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------

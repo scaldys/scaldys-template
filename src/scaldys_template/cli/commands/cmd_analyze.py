@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 import typer
 from rich import box
@@ -28,19 +28,16 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
-from scaldys_template.__about__ import APP_NAME, PACKAGE_NAME, VERSION
+from scaldys_template.__about__ import APP_NAME, VERSION
 from scaldys_template.common.app_location import AppLocation
-from scaldys_template.core.parameter_store import load_parameters
-from scaldys_template.core.signal_engine import (
-    compute_fft,
-    compute_metrics,
-    generate_signal,
-)
-from scaldys_template.core.signal_model import SignalParameters
+
+if TYPE_CHECKING:
+    from scaldys_template.core.signal_engine import FFTResult, SignalData, SignalMetrics
+    from scaldys_template.core.signal_model import SignalParameters
 
 __all__ = ["analyze"]
 
-logger = logging.getLogger(PACKAGE_NAME)
+logger = logging.getLogger(__name__)
 console = Console()
 err_console = Console(stderr=True)
 
@@ -103,6 +100,12 @@ def analyze(
       - Writing tabular results as CSV
       - Saving matplotlib plots as PNG without a display
     """
+    # Imported here, not at module level: numpy and the signal engine are heavy, and
+    # every CLI invocation imports this module to register the command.
+    from scaldys_template.core.parameter_store import load_parameters
+    from scaldys_template.core.signal_engine import compute_fft, compute_metrics, generate_signal
+    from scaldys_template.core.signal_model import SignalParameters
+
     logger.info("Starting %s %s — analyze command", APP_NAME, VERSION)
 
     # ------------------------------------------------------------------
@@ -220,7 +223,9 @@ def analyze(
     logger.info("Analyze command finished, output in %s", output_dir)
 
 
-def _save_plots(signal_data: Any, fft_result: Any, params: Any, output_dir: Path) -> None:  # type: ignore[type-arg]
+def _save_plots(
+    signal_data: SignalData, fft_result: FFTResult, params: SignalParameters, output_dir: Path
+) -> None:
     """Save the three analysis plots as PNG files."""
     import matplotlib
 
@@ -278,7 +283,7 @@ def _save_plots(signal_data: Any, fft_result: Any, params: Any, output_dir: Path
     console.print(f"  Phase plot   → [cyan]{ph_png}[/cyan]")
 
 
-def _print_summary(params: SignalParameters, metrics: Any, output_dir: Path) -> None:  # type: ignore[type-arg]
+def _print_summary(params: SignalParameters, metrics: SignalMetrics, output_dir: Path) -> None:
     table = Table(box=box.SIMPLE, show_header=False, padding=(0, 2))
     table.add_column("Label", style="bold")
     table.add_column("Value")
@@ -303,7 +308,3 @@ def _print_summary(params: SignalParameters, metrics: Any, output_dir: Path) -> 
 
     console.print("\n")
     console.print(Panel(table, title="[bold]Analysis Summary[/bold]", border_style="green"))
-
-
-# make Any available at module level for the type annotations above
-from typing import Any

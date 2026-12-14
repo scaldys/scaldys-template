@@ -12,7 +12,7 @@ from scaldys_template.common.app_location import AppLocation
 __all__ = ["AppSettings"]
 
 
-logger = logging.getLogger(PACKAGE_NAME)
+logger = logging.getLogger(__name__)
 
 # Valid log-level strings accepted by the CLI; empty string means "not configured"
 _LogLevel = Literal["off", "debug", "info", "warning", "error", "critical", ""]
@@ -81,5 +81,7 @@ class AppSettings:
         try:
             self._model = _SettingsModel(**raw)
         except ValidationError as exc:
-            logger.warning(f"Invalid settings in {self.SETTINGS_FILE_NAME}: {exc}. Using defaults.")
+            logger.warning(
+                "Invalid settings in %s: %s. Using defaults.", self.SETTINGS_FILE_NAME, exc
+            )
             self._model = _SettingsModel()

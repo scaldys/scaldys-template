@@ -8,14 +8,14 @@ import typer
 from rich.console import Console
 from rich.panel import Panel
 
-from scaldys_template.__about__ import APP_NAME, PACKAGE_NAME, VERSION
+from scaldys_template.__about__ import APP_NAME, VERSION
 from scaldys_template.common.app_location import AppLocation
 from scaldys_template.core.export import export_data
 
 __all__ = ["export"]
 
 
-logger = logging.getLogger(PACKAGE_NAME)
+logger = logging.getLogger(__name__)
 console = Console()
 err_console = Console(stderr=True)
 
@@ -60,9 +60,9 @@ def export(
     if output_dir is None:
         output_dir = AppLocation.get_directory(AppLocation.AppDataDir).joinpath("data_export")
 
-    logger.info(f"Starting {APP_NAME} version {VERSION}")
-    logger.debug(f"Current working directory : {Path.cwd()}")
-    logger.debug(f"Current log level : {logger.getEffectiveLevel()}")
+    logger.info("Starting %s version %s", APP_NAME, VERSION)
+    logger.debug("Current working directory : %s", Path.cwd())
+    logger.debug("Current log level : %s", logger.getEffectiveLevel())
 
     if output_dir.exists():
         if not force:
@@ -90,9 +90,9 @@ def export(
                 f" [cyan]{output_dir.resolve()}[/cyan]"
             )
 
-    logger.info(f"Configuration file: {config_file}")
-    logger.info(f"Output directory: {output_dir}")
-    logger.info(f"Number of values: {num_values}")
+    logger.info("Configuration file: %s", config_file)
+    logger.info("Output directory: %s", output_dir)
+    logger.info("Number of values: %s", num_values)
 
     console.print(
         f"Exporting data from [cyan]{config_file}[/cyan]"
@@ -108,4 +108,4 @@ def export(
     )
 
     console.print("[green]Export complete.[/green]")
-    logger.info(f"{APP_NAME} stopped")
+    logger.info("%s stopped", APP_NAME)
