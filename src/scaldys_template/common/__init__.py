@@ -1,4 +1,6 @@
-"""Shared infrastructure, independent of the CLI and the domain: paths, logging, shutdown."""
+"""
+Shared infrastructure, independent of the CLI and the domain: paths, logging, shutdown.
 
-from scaldys_template.common.app_location import *
-from scaldys_template.common.logging import *
+Import from the modules (``common.app_location``, ``common.logging``, ``common.shutdown``);
+this file re-exports nothing. The package root exports ``AppLocation`` and ``setup_logging``.
+"""

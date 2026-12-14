@@ -75,6 +75,10 @@ flowchart TD
 - `__about__.py` (names, version) may be imported from everywhere.
 - The package root imports only `common/` and `__about__.py`, because it runs on every
   submodule import ([ADR 0006](../adr/0006-keep-the-package-root-free-of-cli-imports.md)).
+  A test checks it.
+- The `cli/` and `common/` sub-packages re-export nothing: code imports from the modules, so
+  importing one command does not load the others. The `tk/` packages re-export their classes
+  through an explicit `__all__`. No `__init__.py` uses a wildcard import.
 - CLI commands import the modules that need heavy libraries inside the command functions
   (R9); a test checks that importing the CLI does not load numpy. Domain and GUI modules
   import numpy and matplotlib at module level.

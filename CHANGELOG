@@ -39,6 +39,11 @@
 
 **Changed**
 
+  - The ``cli``, ``cli.commands`` and ``common`` sub-packages no longer
+    re-export their modules' names with wildcard imports (``cli.commands``
+    re-exported two of its five commands).  Import from the modules; the
+    package root and the ``tk`` packages export names, through an explicit
+    ``__all__``.
   - ``tests/unit/test_init.py`` checks the whole dependency rule of the
     package root (``common/`` and ``__about__`` only), not just the CLI.
   - pyright checks ``cli``, ``common``, ``core``, ``_pyinstaller``,

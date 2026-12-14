@@ -214,6 +214,9 @@ Packages under `src/scaldys_template/`, from the outside in:
 - `__about__.py` (constants: names, version) may be imported from every package.
 - `__init__.py` (package root) may import `common/` and `__about__.py` only, never `cli/`,
   `tk/` or `core/`: it runs on every submodule import (`tests/unit/test_init.py` checks it).
+- No wildcard imports in `__init__.py` files. The `cli/` and `common/` ones hold only a
+  docstring: import from the module (`scaldys_template.common.logging`). The `tk/` packages
+  re-export their classes through an explicit `__all__`.
 
 `__main__.py` holds only the startup sequence, whose order is fixed. Requirements and
 reasons: `docs/design/architecture.md`; decisions: `docs/adr/` (index in its `README.md`).
