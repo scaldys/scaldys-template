@@ -130,6 +130,10 @@
 
 **Docs**
 
+  - Design document ``docs/design/architecture.md`` (goals, requirements,
+    dependency rules, start-up, settings, GUI process) and Architecture
+    Decision Records ``docs/adr/0001`` to ``0008``, linked from the
+    developer guide; ``docs/README.md`` indexes the documentation.
   - NumPy-style docstrings throughout: every module, public class and
     function has one, with ``Parameters``/``Returns`` sections (the one
     Google-style docstring is converted).  Typer commands are the declared

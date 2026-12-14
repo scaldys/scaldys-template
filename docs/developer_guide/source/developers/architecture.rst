@@ -14,6 +14,14 @@ Architecture
   plus the Signal Analyzer engine.
 * **tk/** — the Tkinter GUI application (Signal Analyzer window).
 
+This page explains how the code works.  The requirements and the reasons behind
+the structure are in the design document, `docs/design/architecture.md
+<https://github.com/scaldys/scaldys-template/blob/main/docs/design/architecture.md>`_,
+and each significant decision is an Architecture Decision Record in
+`docs/adr/ <https://github.com/scaldys/scaldys-template/tree/main/docs/adr>`_.
+A change to the structure updates the design document in the same change, and
+adds an ADR for each significant decision.
+
 The module layout mirrors this split:
 
 .. code-block:: text

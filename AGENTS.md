@@ -215,8 +215,9 @@ Packages under `src/scaldys_template/`, from the outside in:
 - `__init__.py` (package root) may import `common/` and `__about__.py` only, never `cli/`,
   `tk/` or `core/`: it runs on every submodule import (`tests/unit/test_init.py` checks it).
 
-`__main__.py` holds only the startup sequence, whose order is fixed. Details:
-`docs/developer_guide/source/developers/architecture.rst`.
+`__main__.py` holds only the startup sequence, whose order is fixed. Requirements and
+reasons: `docs/design/architecture.md`; decisions: `docs/adr/` (index in its `README.md`).
+Code walkthrough: `docs/developer_guide/source/developers/architecture.rst`.
 
 ### Exceptions to the shared guidance
 
