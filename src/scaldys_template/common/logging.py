@@ -1,3 +1,10 @@
+"""
+Logging set-up: a queue-based configuration with JSON log files and console output.
+
+``setup_logging()`` configures the package logger ``scaldys_template``; every module
+logs to ``logging.getLogger(__name__)``, a child of it.
+"""
+
 import atexit
 import contextlib
 import datetime as dt
@@ -202,16 +209,40 @@ LOG_RECORD_BUILTIN_ATTRS = {
 
 
 class JsonFormatter(logging.Formatter):
+    """
+    Format each log record as one JSON object (one line of a ``.jsonl`` file).
+
+    Parameters
+    ----------
+    fmt_keys : dict[str, str] or None
+        Maps output keys to ``LogRecord`` attributes (for example
+        ``{"level": "levelname"}``). Message and timestamp are always included, and so are
+        the record's ``extra`` fields.
+    """
+
     def __init__(
         self,
         *,
         fmt_keys: dict[str, str] | None = None,
-    ):
+    ) -> None:
         super().__init__()
         self.fmt_keys = fmt_keys if fmt_keys is not None else {}
 
     @override
     def format(self, record: logging.LogRecord) -> str:
+        """
+        Return the record as a JSON string.
+
+        Parameters
+        ----------
+        record : logging.LogRecord
+            The record to format.
+
+        Returns
+        -------
+        str
+            One JSON object; values that JSON cannot represent are converted with ``str``.
+        """
         message = self._prepare_log_dict(record)
         return json.dumps(message, default=str)
 
@@ -251,6 +282,7 @@ class WindowsSafeRotatingFileHandler(RotatingFileHandler):
 
     @override
     def doRollover(self) -> None:
+        """Roll the log file over, unless another process holds it open (Windows)."""
         with contextlib.suppress(PermissionError):
             super().doRollover()
 
@@ -262,4 +294,17 @@ class NonErrorFilter(logging.Filter):
 
     @override
     def filter(self, record: logging.LogRecord) -> bool | logging.LogRecord:
+        """
+        Return whether *record* is DEBUG or INFO.
+
+        Parameters
+        ----------
+        record : logging.LogRecord
+            The record to check.
+
+        Returns
+        -------
+        bool
+            ``True`` for DEBUG and INFO records, ``False`` for WARNING and above.
+        """
         return record.levelno <= logging.INFO

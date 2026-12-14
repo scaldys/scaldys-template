@@ -4,8 +4,8 @@
 Application entry point — lifecycle management.
 
 This module is the single entry point for all execution paths:
-  - Installed CLI:      `scaldys` (via pyproject.toml scripts entry point)
-  - Module execution:   `python -m scaldys`
+  - Installed CLI:      `scaldys-template` (via pyproject.toml scripts entry point)
+  - Module execution:   `python -m scaldys_template`
   - Frozen executable:  PyInstaller-built binary
 
 Its responsibilities are strictly lifecycle concerns that must be in place

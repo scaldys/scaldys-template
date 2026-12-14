@@ -33,6 +33,11 @@ def dark_title_bar(window: "tk.Tk | tk.Toplevel") -> None:
     The window must already be visible; call after ``window.update()``.
     Has no effect on other platforms.
 
+    Parameters
+    ----------
+    window : tk.Tk or tk.Toplevel
+        The window whose title bar becomes dark.
+
     References
     ----------
     https://learn.microsoft.com/en-us/windows/win32/api/dwmapi/ne-dwmapi-dwmwindowattribute

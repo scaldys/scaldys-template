@@ -582,7 +582,14 @@ class SideBar(tb.Frame):
             self._show_labels()
 
     def set_active_button(self, btn: tb.Button | None) -> None:
-        """Highlight the specified button and un-highlight all others."""
+        """
+        Highlight the specified button and un-highlight all others.
+
+        Parameters
+        ----------
+        btn : tb.Button or None
+            The button to highlight; ``None`` highlights none.
+        """
         self._active_button = btn
         self._update_styles()
 
@@ -818,7 +825,14 @@ class Application(tb.Window):
             logger.warning("Could not save recent files list: %s", exc)
 
     def add_recent_file(self, path: Path) -> None:
-        """Prepend *path* to the recent-files list (max 10 entries, no duplicates)."""
+        """
+        Prepend *path* to the recent-files list (max 10 entries, no duplicates).
+
+        Parameters
+        ----------
+        path : Path
+            Parameters file that was opened or saved.
+        """
         self._recent_files = [path] + [p for p in self._recent_files if p != path]
         self._recent_files = self._recent_files[:10]
         self._save_recent_files()
@@ -839,7 +853,14 @@ class Application(tb.Window):
         self.app_open_recent_file(Path(path_str))
 
     def app_open_recent_file(self, path: Path) -> None:
-        """Load parameters from *path* (used for both Open and Recent Files)."""
+        """
+        Load parameters from *path* (used for both Open and Recent Files).
+
+        Parameters
+        ----------
+        path : Path
+            JSON parameters file; a load error is shown in a message box.
+        """
         try:
             params = load_parameters(path)
         except (OSError, ValueError) as exc:

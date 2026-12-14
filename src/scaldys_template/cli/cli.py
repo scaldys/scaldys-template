@@ -1,5 +1,12 @@
 # cython: language_level=3
 
+"""
+Typer application: global options, logging set-up and command registration.
+
+The ``main`` callback runs before every command: it handles ``--version``, loads the
+settings and configures logging from ``--log`` / ``--verbose``.
+"""
+
 from typing import TYPE_CHECKING
 
 import typer
@@ -28,7 +35,17 @@ console = Console()
 
 def version_callback(value: bool) -> None:
     """
-    Return version information.
+    Print the application name and version, then exit, when ``--version`` is given.
+
+    Parameters
+    ----------
+    value : bool
+        Whether ``--version`` was passed.
+
+    Raises
+    ------
+    typer.Exit
+        After printing the version.
     """
     if value:
         console.print(f"[bold]{APP_NAME}[/bold] version [cyan]{VERSION}[/cyan]")
@@ -36,7 +53,19 @@ def version_callback(value: bool) -> None:
 
 
 class HeaderGroup(TyperGroup):
+    """Typer command group that prints the application name as ASCII art above the help."""
+
     def format_help(self, ctx: typer.Context, formatter: "HelpFormatter") -> None:
+        """
+        Print the ASCII-art header, then the standard help.
+
+        Parameters
+        ----------
+        ctx : typer.Context
+            Context of the command whose help is shown.
+        formatter : HelpFormatter
+            Click help formatter, passed on to the standard help.
+        """
         # With rich_markup_mode="rich", Typer bypasses the formatter and renders
         # options/commands via Rich directly, so formatter.write() ends up after the
         # panels. Instead, print the art straight to the console before the parent

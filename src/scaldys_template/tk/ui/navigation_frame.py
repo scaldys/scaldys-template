@@ -26,12 +26,17 @@ class NavigationPanel(tb.Frame):
     def __init__(
         self, master: tk.Misc, on_node_select: Callable[[str], None] | None = None, **kwargs: Any
     ) -> None:
-        """Initialize the NavigationPanel.
+        """
+        Initialize the NavigationPanel.
 
-        Args:
-            master: Parent widget.
-            on_node_select: Callback function called with the selected node's hierarchy path.
-            **kwargs: Additional keyword arguments for the tb.Frame.
+        Parameters
+        ----------
+        master : tk.Misc
+            Parent widget.
+        on_node_select : callable or None
+            Called with the hierarchy path of the selected node.
+        **kwargs : Any
+            Passed on to ``tb.Frame``; ``on_theme_change`` is ignored.
         """
         # Pop on_theme_change if it exists to avoid TclError
         kwargs.pop("on_theme_change", None)
@@ -127,5 +132,12 @@ class NavigationFrame(tb.Frame):
         self.content_area.add(self.main_area, stretch="always")
 
     def update_content(self, hierarchy: str) -> None:
-        """Update the main content label with the selected node hierarchy."""
+        """
+        Update the main content label with the selected node hierarchy.
+
+        Parameters
+        ----------
+        hierarchy : str
+            Path of the selected node, for example ``"Group/Item"``.
+        """
         self.content_label.configure(text=hierarchy, bootstyle="default")

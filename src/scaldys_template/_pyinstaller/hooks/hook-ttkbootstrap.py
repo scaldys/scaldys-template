@@ -1,3 +1,5 @@
+"""PyInstaller hook for ``ttkbootstrap``: collect the package as files on disk."""
+
 from PyInstaller.utils.hooks import collect_all
 
 # ttkbootstrap contains localized strings and theme data.

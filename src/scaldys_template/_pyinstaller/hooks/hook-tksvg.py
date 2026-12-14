@@ -1,3 +1,5 @@
+"""PyInstaller hook for ``tksvg``: collect the package as files on disk."""
+
 from PyInstaller.utils.hooks import collect_all
 
 # tksvg needs to be on the disk because it uses os.chdir(os.path.dirname(__file__))

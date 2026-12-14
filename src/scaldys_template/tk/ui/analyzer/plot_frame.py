@@ -95,6 +95,7 @@ class _PlotTab(tb.Frame):
         self.toolbar.pack(fill=tk.X, side=tk.BOTTOM)
 
     def redraw(self) -> None:
+        """Re-layout the figure and schedule a canvas redraw."""
         self.fig.tight_layout(pad=2.0)
         self.canvas.draw_idle()
 
@@ -145,7 +146,18 @@ class PlotFrame(ttk.LabelFrame):
         fft_result: FFTResult,
         params: SignalParameters,
     ) -> None:
-        """Redraw all three plots from new computation results."""
+        """
+        Redraw all three plots from new computation results.
+
+        Parameters
+        ----------
+        signal_data : SignalData
+            Generated signal (time axis and samples).
+        fft_result : FFTResult
+            Spectrum of the signal.
+        params : SignalParameters
+            The parameters the results were computed with.
+        """
         self._draw_time_domain(signal_data, params)
         self._draw_spectrum(fft_result, params)
         self._draw_phase(fft_result)

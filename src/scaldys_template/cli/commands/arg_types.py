@@ -1,3 +1,5 @@
+"""Annotated argument and option types shared by several commands."""
+
 from typing import Annotated
 
 import typer

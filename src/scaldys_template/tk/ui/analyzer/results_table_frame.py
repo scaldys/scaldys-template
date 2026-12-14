@@ -150,7 +150,18 @@ class ResultsTableFrame(ttk.LabelFrame):
         fft_result: FFTResult,
         metrics: SignalMetrics,
     ) -> None:
-        """Populate both tables and the metrics bar with new computation results."""
+        """
+        Populate both tables and the metrics bar with new computation results.
+
+        Parameters
+        ----------
+        signal_data : SignalData
+            Generated signal (time axis and samples).
+        fft_result : FFTResult
+            Spectrum of the signal.
+        metrics : SignalMetrics
+            Metrics computed from the signal and its spectrum.
+        """
         self._signal_data = signal_data
         self._fft_result = fft_result
 

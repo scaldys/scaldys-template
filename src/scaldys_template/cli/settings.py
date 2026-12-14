@@ -1,3 +1,10 @@
+"""
+Persistent application settings, stored in an INI file in the configuration directory.
+
+``AppSettings`` loads the file, validates it with a pydantic model and falls back to the
+defaults when the file is missing or invalid.
+"""
+
 import configparser
 import contextlib
 import logging
@@ -25,6 +32,13 @@ class _SettingsModel(BaseModel):
 
 
 class AppSettings:
+    """
+    Persistent application settings, backed by an INI file in the configuration directory.
+
+    Creating an instance loads the file, or creates it with the defaults when it is missing;
+    invalid values are logged and replaced by the defaults.
+    """
+
     SETTINGS_FILE_NAME = f"{PACKAGE_NAME}_settings.ini"
 
     def __init__(self) -> None:
@@ -38,6 +52,7 @@ class AppSettings:
 
     @property
     def log_level(self) -> str | None:
+        """Persistent log level (``"DEBUG"`` … ``"CRITICAL"``), or ``None`` when not set."""
         value = self._model.log_level
         return value if value else None
 
@@ -46,6 +61,7 @@ class AppSettings:
         self._model = _SettingsModel(log_level=cast(_LogLevel, value or ""))
 
     def save(self) -> None:
+        """Write the settings to the INI file; does nothing when no file location is known."""
         logger.debug("Saving application settings")
         if self._settings_file_path is None:
             logger.debug("The settings file is not defined (None). Settings not persisted...")

@@ -81,7 +81,14 @@ class EditorFrame(tb.Frame):
     # ------------------------------------------------------------------
 
     def set_json(self, text: str) -> None:
-        """Replace the editor contents with *text* and clear any error message."""
+        """
+        Replace the editor contents with *text* and clear any error message.
+
+        Parameters
+        ----------
+        text : str
+            The JSON text to show.
+        """
         self._text.configure(state="normal")
         self._text.delete("1.0", "end")
         self._text.insert("1.0", text)
@@ -92,7 +99,14 @@ class EditorFrame(tb.Frame):
         return self._text.get("1.0", "end-1c")
 
     def show_error(self, message: str) -> None:
-        """Display *message* in the status label; pass an empty string to clear it."""
+        """
+        Display *message* in the status label; pass an empty string to clear it.
+
+        Parameters
+        ----------
+        message : str
+            The message to show, or ``""``.
+        """
         self._status_var.set(message)
 
     # ------------------------------------------------------------------

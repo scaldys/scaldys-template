@@ -210,7 +210,8 @@ Packages under `src/scaldys_template/`, from the outside in:
 - `cli/` — commands, global options and settings; may import every package below.
 - `tk/` — the GUI; may import `core/` and `common/`.
 - `core/` — domain logic; may import `common/` only, never `cli/`, `tk/` or `__main__`.
-- `common/` — paths and logging; imports no other package of the project.
+- `common/` — paths, logging and the shutdown flag; imports no other package of the project.
+- `__about__.py` (constants: names, version) may be imported from every package.
 
 `__main__.py` holds only the startup sequence, whose order is fixed. Details:
 `docs/developer_guide/source/developers/architecture.rst`.
@@ -219,3 +220,6 @@ Packages under `src/scaldys_template/`, from the outside in:
 
 - The changelog is `CHANGELOG` (included by `changelog.rst` of both guides), not
   `CHANGELOG.md`.
+- Typer command functions (`cli/commands/cmd_*.py` and the `main` callback in `cli/cli.py`)
+  have no NumPy `Parameters` section: Typer shows the docstring as the `--help` text, and
+  each parameter is documented in its `typer.Option(help=...)` / `typer.Argument(help=...)`.

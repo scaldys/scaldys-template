@@ -1,3 +1,5 @@
+"""``settings`` sub-application: show and change the persistent application settings."""
+
 import logging
 from typing import Annotated
 

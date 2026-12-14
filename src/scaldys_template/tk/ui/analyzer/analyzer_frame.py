@@ -219,7 +219,14 @@ class AnalyzerFrame(tb.Frame):
         return self._params_frame.get_parameters()
 
     def set_parameters(self, params: SignalParameters) -> None:
-        """Update the UI with new signal parameters."""
+        """
+        Update the UI with new signal parameters.
+
+        Parameters
+        ----------
+        params : SignalParameters
+            The parameters to show.
+        """
         self._params_frame.set_parameters(params)
 
     def _handle_params_changed(self, params: SignalParameters | None) -> None:

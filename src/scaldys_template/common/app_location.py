@@ -1,3 +1,10 @@
+"""
+Platform-specific application directories (configuration, data, logs, cache).
+
+Resolves the directories with ``platformdirs`` for an installed application, and next to
+the executable for a frozen one.
+"""
+
 import logging
 import os
 import platform

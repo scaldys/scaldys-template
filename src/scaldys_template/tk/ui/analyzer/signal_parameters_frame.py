@@ -355,7 +355,14 @@ class SignalParametersFrame(ttk.LabelFrame):
         return params
 
     def set_parameters(self, params: SignalParameters) -> None:
-        """Populate all widgets from *params*."""
+        """
+        Populate all widgets from *params*.
+
+        Parameters
+        ----------
+        params : SignalParameters
+            The parameters to show.
+        """
         self._clear_status()
 
         idx = _SIGNAL_TYPE_VALUES.index(params.signal_type)

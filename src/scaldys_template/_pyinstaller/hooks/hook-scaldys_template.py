@@ -1,3 +1,10 @@
+"""
+PyInstaller hook for the ``scaldys_template`` package itself.
+
+Collects every submodule, the data files and the dist-info metadata, which
+``importlib.metadata.version()`` needs inside the frozen executable.
+"""
+
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules, copy_metadata
 
 # Automatically collect all submodules, dist-info metadata and data files for the package.

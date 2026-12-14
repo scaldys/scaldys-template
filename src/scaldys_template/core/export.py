@@ -1,3 +1,5 @@
+"""Data export: serialise example data to a JSON file (reference implementation)."""
+
 import json
 import logging
 from pathlib import Path

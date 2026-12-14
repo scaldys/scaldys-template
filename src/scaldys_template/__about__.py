@@ -1,3 +1,10 @@
+"""
+Application metadata: display name, package and organisation names, version.
+
+The version comes from the installed distribution's metadata, so it is defined once,
+in ``pyproject.toml``.
+"""
+
 __all__ = [
     "APP_NAME",
     "ORGANIZATION_NAME",

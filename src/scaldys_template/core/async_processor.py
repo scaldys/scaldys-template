@@ -73,6 +73,7 @@ class ProcessingResult:
 
     @property
     def success(self) -> bool:
+        """Whether the item was processed without error."""
         return self.error is None
 
 

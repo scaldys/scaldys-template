@@ -1,5 +1,7 @@
 # cython: language_level=3
 
+"""``export`` command: write generated example data to a JSON file."""
+
 import logging
 from pathlib import Path
 from typing import Annotated

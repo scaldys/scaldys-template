@@ -256,6 +256,16 @@ def transaction(conn: DatabaseConnection) -> Generator[DatabaseConnection]:
 
     Stub: logs BEGIN / COMMIT / ROLLBACK instead of issuing real SQL.
     Replace the stub comments with driver-specific transaction calls.
+
+    Parameters
+    ----------
+    conn : DatabaseConnection
+        An open connection.
+
+    Yields
+    ------
+    DatabaseConnection
+        The same connection, inside the transaction.
     """
     logger.debug("BEGIN transaction")
     # conn._raw_conn.autocommit = False  # e.g. for psycopg
@@ -326,7 +336,14 @@ class ConnectionPool:
         return conn
 
     def checkin(self, conn: DatabaseConnection) -> None:
-        """Return a connection to the pool."""
+        """
+        Return a connection to the pool.
+
+        Parameters
+        ----------
+        conn : DatabaseConnection
+            A connection obtained from :meth:`checkout`.
+        """
         conn.disconnect()
         self._semaphore.release()
 
