@@ -126,6 +126,22 @@ To format Markdown files in place::
 See :ref:`markdown_formatting_guide` for details.
 
 
+Dependency Audit
+================
+
+After adding or upgrading a dependency, check the locked dependencies for
+known vulnerabilities (OSV database) and list newer versions of the direct
+dependencies::
+
+    uv run scaldys-project ci audit      # uv audit --locked, as in CI
+    uv tree --outdated --depth 1
+
+The audit is not part of ``scaldys-project ci all``: a newly published
+advisory can fail it without any code change.  Fix a finding by upgrading
+(``uv lock --upgrade-package <package>``); ignoring one (``--ignore`` or
+``--ignore-until-fixed`` in the CI job) needs a reason and a review date.
+
+
 Building the Documentation Locally
 ====================================
 
@@ -176,7 +192,8 @@ GitHub Actions and GitLab CI/CD workflows are included:
 
 ``ci.yml`` / ``.gitlab-ci.yml``
     Runs on every push and pull request (GitHub) or merge request (GitLab).
-    Executes ruff, pyright, and ``pytest``.
+    Executes ruff, pyright, and ``pytest``, and audits the locked dependencies
+    with ``uv audit`` in a job of its own.
 
 ``release.yml`` / ``.gitlab/ci/release.yml``
     Triggered by a version tag push (``v*``).  Creates a GitHub/GitLab

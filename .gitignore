@@ -49,7 +49,7 @@ docs/**/build/
 docs/**/_build/
 
 # AI assistants
-.claude
+.claude/settings.local.json
 .junie
 
 # uv

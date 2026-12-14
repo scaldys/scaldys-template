@@ -28,7 +28,19 @@
 [Unreleased]
 ============
 
+**Added**
+
+  - CI (GitHub and GitLab) audits the locked dependencies for known
+    vulnerabilities with ``uv audit``, in a job of its own; locally,
+    ``scaldys-project ci audit``.
+  - Agent instructions from scaldys-ai v0.1.5: ``AGENTS.md``, ``CLAUDE.md``
+    and ``.claude/settings.json`` (``.gitignore`` now ignores only
+    ``.claude/settings.local.json``).
+
 **Changed**
+
+  - Requires ``scaldys-project`` 0.60.0 or later (was 0.50.0), which provides
+    ``ci audit`` and finds the PyInstaller hooks in the package.
 
   - PyInstaller hooks: moved from ``packaging/hooks/`` into the package,
     ``src/scaldys_template/_pyinstaller/hooks/``, so they ship in the wheel.

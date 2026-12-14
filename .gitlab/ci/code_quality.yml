@@ -25,3 +25,14 @@ code_quality:
         - uv.lock
     paths:
       - .uv-cache
+
+# A job of its own: a newly published advisory can fail it without any code change,
+# and must not hide the other results. Same as the `audit` job of ci.yml.
+audit:
+  stage: quality
+  image: python:3.13
+  before_script:
+    - curl -LsSf https://astral.sh/uv/install.sh | sh
+    - export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+  script:
+    - uv audit --locked --preview-features audit-command
