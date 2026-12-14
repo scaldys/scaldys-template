@@ -106,11 +106,10 @@ Linting and Type Checking
 
 ``ruff`` is configured in ``pyproject.toml`` with ``line-length = 100`` and
 ``target-version = "py313"``.  The ``uv lock --check`` command ensures the
-lock file is in sync with ``pyproject.toml``.  The ``__init__.py`` files
-are exempt from ``F403`` (wildcard imports) in the ruff configuration, but no
-longer use them: the package root and the ``tk`` packages export names
-through an explicit ``__all__``; the ``cli`` and ``common`` ones hold only a
-docstring.
+lock file is in sync with ``pyproject.toml``.  Wildcard imports (ruff
+``F403``) are not allowed, also not in ``__init__.py`` files: the package
+root and the ``tk`` packages export names through an explicit ``__all__``;
+the ``cli`` and ``common`` ones hold only a docstring.
 
 ``pyright`` is configured to use the ``.venv`` virtual environment
 (``venvPath = "."``; ``venv = ".venv"``).

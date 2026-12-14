@@ -39,6 +39,8 @@
 
 **Changed**
 
+  - ruff's ``F403`` (wildcard imports) now applies to ``__init__.py``
+    files too.
   - The ``cli``, ``cli.commands`` and ``common`` sub-packages no longer
     re-export their modules' names with wildcard imports (``cli.commands``
     re-exported two of its five commands).  Import from the modules; the

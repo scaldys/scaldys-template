@@ -101,7 +101,6 @@ extend-select = ["D"]
 convention = "numpy"
 
 [tool.ruff.lint.per-file-ignores]
-"__init__.py" = ["F403"]
 # Test names describe the test; docstrings are optional there, their format is not.
 "tests/**" = ["D1"]
 
