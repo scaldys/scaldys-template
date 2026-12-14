@@ -48,6 +48,33 @@ On construction ``AppSettings.__init__()`` calls ``_initialize()``, which:
    defaults.  The corrupt file is left on disk so the user can inspect it.
 
 
+Loaded once per run
+===================
+
+The settings file is read once per CLI run, by the app callback in ``cli.py``.
+``get_app_settings(ctx)`` loads the settings and stores them as the root Typer
+context's object, which every subcommand's context inherits.  Commands take a
+``ctx: typer.Context`` parameter (Typer does not show it as an option) and ask
+for the same instance:
+
+.. code-block:: python
+
+    from scaldys_template.cli.settings import get_app_settings
+
+    @app.command()
+    def log(ctx: typer.Context, level: ARG_TYPE_LOG_LEVEL) -> None:
+        settings = get_app_settings(ctx)
+        settings.log_level = level
+        settings.save()
+
+Do not create ``AppSettings()`` in a command: that reads the file a second
+time, and a change made through one instance is not seen by the other.  When a
+command runs without the app callback (a sub-application invoked on its own in
+a test), ``get_app_settings`` loads the settings itself, once.  The root
+context object is reserved for the settings: ``get_app_settings`` raises
+``TypeError`` if it holds anything else.
+
+
 Interaction with ``--log``
 ==========================
 
@@ -55,16 +82,17 @@ The app callback in ``cli.py`` resolves the effective log level:
 
 .. code-block:: python
 
+    settings = get_app_settings(ctx)
     if log_level is None:
-        log_level = AppSettings().log_level
+        log_level = settings.log_level
     setup_logging(log_level, verbose)
 
 The CLI flag (``--log``) always takes priority over the persisted value.  If
 neither is set, ``setup_logging()`` defaults to ``"info"``.
 
-The ``settings set log-level`` command persists the user's preferred default::
+The ``settings log`` command persists the user's preferred default::
 
-    scaldys settings set log-level debug
+    scaldys-template settings log debug
 
 After this, every subsequent run behaves as if ``--log debug`` was passed,
 without the user having to type it.
@@ -110,15 +138,15 @@ Follow these four steps:
 
 4. **Expose it in ``cmd_settings.py``**:
 
-   Add a sub-command (or extend ``settings set``) so users can change the
-   value via the CLI.
+   Add a sub-command next to ``settings log`` so users can change the value via
+   the CLI; it gets the settings with ``get_app_settings(ctx)``.
 
 
 File format
 ===========
 
 The INI file uses ``configparser``'s DEFAULT section.  A typical file after a
-``settings set log-level debug`` call looks like::
+``settings log debug`` call looks like::
 
     [DEFAULT]
     log_level = debug

@@ -9,7 +9,7 @@ from rich.console import Console
 from rich.panel import Panel
 
 from scaldys_template.__about__ import APP_NAME
-from scaldys_template.cli.settings import AppSettings
+from scaldys_template.cli.settings import get_app_settings
 
 __all__ = ["log"]
 
@@ -38,7 +38,7 @@ def main(ctx: typer.Context):
     When invoked without a subcommand, it displays the current logging level of the application.
     """
     if ctx.invoked_subcommand is None:
-        settings = AppSettings()
+        settings = get_app_settings(ctx)
         console.print(
             Panel(
                 f"Log level: [cyan]{settings.log_level}[/cyan]",
@@ -49,14 +49,14 @@ def main(ctx: typer.Context):
 
 
 @app.command()
-def log(level: ARG_TYPE_LOG_LEVEL) -> None:
+def log(ctx: typer.Context, level: ARG_TYPE_LOG_LEVEL) -> None:
     """
     Update and persist the logging level for the application.
 
     This function allows the user to set the desired log level for the application. The new logging
     level is saved to the application's settings and remains active across sessions.
     """
-    settings = AppSettings()
+    settings = get_app_settings(ctx)
     try:
         settings.log_level = level
     except ValidationError:

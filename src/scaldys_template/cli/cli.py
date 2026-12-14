@@ -23,7 +23,7 @@ from scaldys_template.cli.commands import (
     cmd_settings,
 )
 from scaldys_template.cli.commands.arg_types import ARG_TYPE_LOG_LEVEL, ARG_TYPE_VERBOSE
-from scaldys_template.cli.settings import AppSettings
+from scaldys_template.cli.settings import get_app_settings
 from scaldys_template.common.logging import setup_logging
 
 if TYPE_CHECKING:
@@ -100,9 +100,11 @@ def main(
     if ctx.invoked_subcommand is None:
         return
 
-    # Resolve the log level: CLI flag takes priority over persisted settings.
+    # Load the settings once for the whole run; commands get them with
+    # get_app_settings(ctx). The CLI flag takes priority over the persisted level.
+    settings = get_app_settings(ctx)
     if log_level is None:
-        log_level = AppSettings().log_level
+        log_level = settings.log_level
 
     # Single, authoritative call to setup_logging for the entire process.
     # Individual commands must NOT call setup_logging — logging is now owned

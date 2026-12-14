@@ -14,9 +14,11 @@ from __future__ import annotations
 import configparser
 
 import pytest
+import typer
 from pydantic import ValidationError
 
-from scaldys_template.cli.settings import AppSettings
+from scaldys_template.cli.cli import app
+from scaldys_template.cli.settings import AppSettings, get_app_settings
 
 pytestmark = pytest.mark.unit
 
@@ -129,3 +131,53 @@ class TestAppSettingsResilience:
 
         AppSettings()  # should create the file
         assert ini_path.exists()
+
+
+# ---------------------------------------------------------------------------
+# get_app_settings: one instance per CLI run
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def contexts() -> tuple[typer.Context, typer.Context]:
+    """Return a root context and a child context, as Typer builds them for a subcommand."""
+    command = typer.main.get_command(app)
+    root = typer.Context(command)
+    return root, typer.Context(command, parent=root)
+
+
+class TestGetAppSettings:
+    def test_loads_and_stores_on_root(self, isolated_app_location, contexts) -> None:
+        root, child = contexts
+
+        settings = get_app_settings(child)
+
+        assert isinstance(settings, AppSettings)
+        assert root.obj is settings
+
+    def test_second_call_returns_same_instance(
+        self, isolated_app_location, contexts, settings_loads
+    ) -> None:
+        root, child = contexts
+
+        first = get_app_settings(root)
+        second = get_app_settings(child)
+
+        assert second is first
+        assert len(settings_loads) == 1
+
+    def test_reuses_preloaded_settings(
+        self, isolated_app_location, contexts, settings_loads
+    ) -> None:
+        root, child = contexts
+        root.obj = AppSettings()
+
+        assert get_app_settings(child) is root.obj
+        assert len(settings_loads) == 1
+
+    def test_other_context_object_is_an_error(self, contexts) -> None:
+        root, child = contexts
+        root.obj = {"something": "else"}
+
+        with pytest.raises(TypeError, match="AppSettings"):
+            get_app_settings(child)

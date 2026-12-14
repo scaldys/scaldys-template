@@ -162,14 +162,19 @@ authoritative place where logging is configured**.  Individual commands must
 not call ``setup_logging()``; doing so after the callback runs would
 reconfigure the already-running ``QueueListener``.
 
-The callback resolves the effective log level by checking the CLI flag first
-and falling back to the persisted ``AppSettings.log_level``:
+The callback also loads the settings, once for the whole run, and resolves the
+effective log level by checking the CLI flag first and falling back to the
+persisted ``AppSettings.log_level``:
 
 .. code-block:: python
 
+    settings = get_app_settings(ctx)
     if log_level is None:
-        log_level = AppSettings().log_level
+        log_level = settings.log_level
     setup_logging(log_level, verbose)
+
+Commands get the same instance with ``get_app_settings(ctx)``; see
+:doc:`topics/settings`.
 
 Global options (``--log``, ``--verbose``) must appear *before* the subcommand
 name on the command line because Typer processes them as part of the top-level

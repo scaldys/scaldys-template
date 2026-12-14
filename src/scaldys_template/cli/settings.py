@@ -2,7 +2,8 @@
 Persistent application settings, stored in an INI file in the configuration directory.
 
 ``AppSettings`` loads the file, validates it with a pydantic model and falls back to the
-defaults when the file is missing or invalid.
+defaults when the file is missing or invalid. The CLI loads it once per run, in the root
+callback, and shares it through the Typer context: commands call ``get_app_settings(ctx)``.
 """
 
 import configparser
@@ -11,12 +12,13 @@ import logging
 from pathlib import Path
 from typing import Any, Literal, cast
 
+import typer
 from pydantic import BaseModel, ValidationError
 
 from scaldys_template.__about__ import PACKAGE_NAME
 from scaldys_template.common.app_location import AppLocation
 
-__all__ = ["AppSettings"]
+__all__ = ["AppSettings", "get_app_settings"]
 
 
 logger = logging.getLogger(__name__)
@@ -101,3 +103,37 @@ class AppSettings:
                 "Invalid settings in %s: %s. Using defaults.", self.SETTINGS_FILE_NAME, exc
             )
             self._model = _SettingsModel()
+
+
+def get_app_settings(ctx: typer.Context) -> AppSettings:
+    """
+    Return the settings of this CLI run, loading them only if no one has yet.
+
+    The root callback loads the settings and stores them as the context object, which
+    every subcommand's context inherits. A command invoked without the root callback
+    (for example a sub-application in a test) loads them here, once.
+
+    Parameters
+    ----------
+    ctx : typer.Context
+        Context of the running command.
+
+    Returns
+    -------
+    AppSettings
+        The single settings instance of this run.
+
+    Raises
+    ------
+    TypeError
+        If the root context object is set to something else: the CLI reserves it for the
+        settings.
+    """
+    root = ctx.find_root()
+    if root.obj is None:
+        root.obj = AppSettings()
+    if not isinstance(root.obj, AppSettings):
+        raise TypeError(
+            f"The root context object is reserved for AppSettings, got {type(root.obj).__name__}"
+        )
+    return root.obj

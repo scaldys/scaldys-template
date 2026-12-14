@@ -67,6 +67,10 @@
 
 **Fixed**
 
+  - The settings file was read up to three times per CLI run (the app
+    callback, then ``settings`` and ``settings log`` again).  The app
+    callback now loads it once and shares it through the Typer context;
+    commands use ``get_app_settings(ctx)``.
   - Cooperative shutdown of ``process`` did nothing when the application ran
     as ``python -m scaldys_template`` (as the ``gui`` command starts it):
     ``core/async_processor.py`` imported ``_shutdown_event`` from
