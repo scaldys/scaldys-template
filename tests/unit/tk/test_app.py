@@ -1,5 +1,6 @@
 """Tests for the Tkinter application window (`scaldys_template.tk.app`): state and toolbar."""
 
+import json
 from collections.abc import Generator
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -31,13 +32,6 @@ class TestApplicationState:
     def app(
         self, isolated_app_location: dict[int, Path], monkeypatch: pytest.MonkeyPatch
     ) -> Generator[Application]:
-        # Application calls user_data_dir(APP_NAME)
-        # We want to ensure it uses a temporary directory.
-        monkeypatch.setattr(
-            "scaldys_template.tk.app.user_data_dir",
-            lambda name: str(isolated_app_location[AppLocation.AppDataDir]),
-        )
-
         # We also want to avoid any potential issues with DPI awareness in test environment
         with patch("scaldys_template.tk.app.set_dpi_awareness"):
             app = Application()
@@ -108,10 +102,6 @@ class TestToolBar:
     def app(
         self, isolated_app_location: dict[int, Path], monkeypatch: pytest.MonkeyPatch
     ) -> Generator[Application]:
-        monkeypatch.setattr(
-            "scaldys_template.tk.app.user_data_dir",
-            lambda name: str(isolated_app_location[AppLocation.AppDataDir]),
-        )
         with patch("scaldys_template.tk.app.set_dpi_awareness"):
             app = Application()
             yield app
@@ -197,3 +187,29 @@ class TestToolBar:
 
         app.toolbar._apply_btn.invoke()
         app.editor_frame._handle_apply.assert_called_once()
+
+
+@pytest.mark.svg
+class TestDataDirectory:
+    @pytest.fixture
+    def app(self, isolated_app_location: dict[int, Path]) -> Generator[Application]:
+        with patch("scaldys_template.tk.app.set_dpi_awareness"):
+            app = Application()
+            yield app
+            app.destroy()
+
+    def test_data_directory_comes_from_app_location(
+        self, app: Application, isolated_app_location: dict[int, Path]
+    ) -> None:
+        """The GUI uses the same data directory as the rest of the application."""
+        assert app.user_data_dir == isolated_app_location[AppLocation.AppDataDir]
+
+    def test_recent_files_are_stored_in_the_data_directory(
+        self, app: Application, isolated_app_location: dict[int, Path]
+    ) -> None:
+        params_file = isolated_app_location[AppLocation.AppDataDir] / "params.json"
+
+        app.add_recent_file(params_file)
+
+        stored = isolated_app_location[AppLocation.AppDataDir] / "recent_files.json"
+        assert json.loads(stored.read_text(encoding="utf-8")) == [str(params_file)]

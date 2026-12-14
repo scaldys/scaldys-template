@@ -1,6 +1,6 @@
 # Architecture
 
-- Status: Partially implemented (R7 has a known gap, see Risks)
+- Status: Implemented
 - Last reviewed: 2026-12-14
 
 This document states what the application must provide and why it is built the way it is.
@@ -47,7 +47,7 @@ Non-goals: a plugin system, a server or web interface, multi-user data.
   level, with human-readable console output and JSON lines in a rotating log file.
 - **R7 — Paths.** The application, data and log directories come from one place
   (`AppLocation`), and resolve correctly for an installed application, a frozen one and a run
-  from the source tree (`app_data/` in the repository). One exception remains: see Risks.
+  from the source tree (`app_data/` in the repository). The GUI uses them too.
 - **R8 — Responsive GUI.** The `gui` command returns the terminal at once; long computations
   run off the Tk main thread.
 - **R9 — Light imports.** Importing the CLI does not load heavy libraries (numpy,
@@ -150,8 +150,6 @@ Analyzer computes in a worker thread and passes results to the Tk main thread th
 
 ## Risks and open questions
 
-- **R7 has one exception.** `tk/app.py` computes `platformdirs.user_data_dir(APP_NAME)`
-  itself, for an attribute (`Application.user_data_dir`) that nothing in the application uses.
 - The dependency rules are enforced by review and by two import tests (the CLI does not load
   numpy; the package root does not load the CLI), not by a tool such as import-linter.
 - `tk/` is type-checked in basic mode only: most of its strict-mode errors come from

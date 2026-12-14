@@ -17,7 +17,6 @@ from tkinter.messagebox import showinfo
 from typing import Any
 
 import ttkbootstrap as tb
-from platformdirs import user_data_dir
 from pydantic import ValidationError
 
 import scaldys_template.tk.fontawesome_icons as faw
@@ -643,8 +642,8 @@ class Application(tb.Window):
         self.title(APP_NAME)
         self.minsize(1100, 650)
 
-        # OS-appropriate directory for user config/data (logs, settings, cache, …)
-        self.user_data_dir: Path = Path(user_data_dir(APP_NAME))
+        # The application's data directory, the same one the CLI uses (settings, parameters).
+        self.user_data_dir: Path = AppLocation.get_directory(AppLocation.AppDataDir)
 
         self.current_file: Path | None = None
         self._recent_files: list[Path] = []
@@ -803,7 +802,7 @@ class Application(tb.Window):
 
     @property
     def _recent_files_path(self) -> Path:
-        return AppLocation.get_directory(AppLocation.AppDataDir) / "recent_files.json"
+        return self.user_data_dir / "recent_files.json"
 
     def _load_recent_files(self) -> None:
         try:

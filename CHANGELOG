@@ -74,6 +74,13 @@
 
 **Fixed**
 
+  - The GUI's ``Application.user_data_dir`` came from ``platformdirs``
+    directly: a different directory than the application's data directory
+    (on Windows ``%LOCALAPPDATA%\Scaldys-Template\Scaldys-Template``
+    instead of ``%LOCALAPPDATA%\Scaldys\Scaldys-Template``, on Linux
+    ``~/.local/share/Scaldys-Template`` instead of ``~/.Scaldys-Template``, and
+    never the source tree's ``app_data/``).  It now comes from
+    ``AppLocation``, and the recent-files list is stored there.
   - Ctrl+C during ``process`` discarded every result: the signal handler
     raised ``KeyboardInterrupt`` right after setting the stop event, so the
     running batch was cancelled before the pipeline could stop between

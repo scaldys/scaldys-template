@@ -18,7 +18,6 @@ except (tkinter.TclError, RuntimeError):
 
 import ttkbootstrap as tb
 
-from scaldys_template.common.app_location import AppLocation
 from scaldys_template.tk.app import Application
 
 pytestmark = pytest.mark.unit
@@ -30,12 +29,6 @@ class TestNavigationView:
     def app(
         self, isolated_app_location: dict[int, Path], monkeypatch: pytest.MonkeyPatch
     ) -> Generator[Application]:
-        # Application calls user_data_dir(APP_NAME)
-        monkeypatch.setattr(
-            "scaldys_template.tk.app.user_data_dir",
-            lambda name: str(isolated_app_location[AppLocation.AppDataDir]),
-        )
-
         with patch("scaldys_template.tk.app.set_dpi_awareness"):
             app = Application()
             yield app
