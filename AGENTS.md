@@ -212,6 +212,8 @@ Packages under `src/scaldys_template/`, from the outside in:
 - `core/` — domain logic; may import `common/` only, never `cli/`, `tk/` or `__main__`.
 - `common/` — paths, logging and the shutdown flag; imports no other package of the project.
 - `__about__.py` (constants: names, version) may be imported from every package.
+- `__init__.py` (package root) may import `common/` and `__about__.py` only, never `cli/`,
+  `tk/` or `core/`: it runs on every submodule import (`tests/unit/test_init.py` checks it).
 
 `__main__.py` holds only the startup sequence, whose order is fixed. Details:
 `docs/developer_guide/source/developers/architecture.rst`.

@@ -56,6 +56,13 @@
 
 **Removed**
 
+  - The package root no longer re-exports the CLI: ``scaldys_template``
+    exported ``export``, ``process``, ``ARG_TYPE_LOG_LEVEL`` and
+    ``ARG_TYPE_VERBOSE``, and importing any submodule (``core``, ``tk``)
+    loaded the CLI, Typer and Rich first.  Import commands and argument
+    types from ``scaldys_template.cli.commands``.  ``AppLocation`` and
+    ``setup_logging`` are still exported, now through ``__all__``.
+
   - The ``_setup_asyncio_policy()`` start-up step: Python has used the
     Proactor event loop on Windows by default since 3.8, so the step did
     nothing, and ``asyncio.set_event_loop_policy`` is deprecated in 3.14.

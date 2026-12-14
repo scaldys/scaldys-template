@@ -47,7 +47,7 @@ Source tree (``src/``)
     src/
     └── scaldys_template/
         ├── __about__.py        # APP_NAME, PACKAGE_NAME, ORGANIZATION_NAME, VERSION
-        ├── __init__.py         # Re-exports: from scaldys_template.cli import *; from scaldys_template.common import *
+        ├── __init__.py         # Exports AppLocation and setup_logging; never imports cli/
         ├── __main__.py         # Application lifecycle entry point
         ├── py.typed            # PEP 561 marker — package ships inline types
         ├── _pyinstaller/       # PyInstaller hooks, shipped in the wheel (see below)

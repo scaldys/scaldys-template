@@ -21,7 +21,7 @@ The module layout mirrors this split:
     src/
     └── scaldys_template/
         ├── __about__.py            # APP_NAME, PACKAGE_NAME, VERSION constants
-        ├── __init__.py             # re-exports cli.* and common.*
+        ├── __init__.py             # exports AppLocation, setup_logging; never imports cli
         ├── __main__.py             # lifecycle entry point (freeze_support → app())
         ├── py.typed                # PEP 561 marker — package ships type stubs
         ├── cli/
