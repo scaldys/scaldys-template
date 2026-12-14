@@ -37,15 +37,19 @@ On a Windows installation this resolves to something like::
 Lifecycle
 =========
 
-On construction ``AppSettings.__init__()`` calls ``_initialize()``, which:
+Loading only reads.  On construction ``AppSettings`` reads the file (UTF-8)
+into ``configparser`` and passes the ``DEFAULT`` section as a ``dict`` to
+``_SettingsModel(**raw)``:
 
-1. Creates the settings directory if it does not exist.
-2. Writes the settings file with defaults if it does not exist.
-3. Reads the file into ``configparser`` and passes the ``DEFAULT`` section as
-   a ``dict`` to ``_SettingsModel(**raw)``.
-4. If Pydantic raises a ``ValidationError`` (e.g., the file was edited by hand
-   and contains an invalid log level), logs a warning and falls back to all
-   defaults.  The corrupt file is left on disk so the user can inspect it.
+* If the file does not exist, the defaults apply.  Nothing is created: a run
+  that only reads the settings leaves no file behind.
+* If the file cannot be opened or parsed (not INI, not UTF-8), or Pydantic raises a
+  ``ValidationError`` (for example a hand-edited, invalid log level), a warning
+  is logged and the defaults apply.  The file is left on disk unchanged so the
+  user can inspect it.
+
+``save()`` is the only method that writes.  It creates the settings directory
+if needed and writes the file in UTF-8; it raises ``OSError`` if it cannot.
 
 
 Loaded once per run

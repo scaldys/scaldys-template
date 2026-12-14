@@ -67,6 +67,12 @@
 
 **Fixed**
 
+  - Loading the settings no longer writes: ``AppSettings`` used to create
+    the settings directory and file on every first load, even for commands
+    that only read them.  Only ``settings log`` (``save()``) writes now; it
+    creates the directory if needed and writes UTF-8 instead of the
+    platform's default encoding.  A settings file that is not valid INI or
+    not UTF-8 gives the defaults with a warning, instead of an error.
   - The settings file was read up to three times per CLI run (the app
     callback, then ``settings`` and ``settings log`` again).  The app
     callback now loads it once and shares it through the Typer context;

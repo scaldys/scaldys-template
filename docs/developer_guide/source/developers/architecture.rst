@@ -430,14 +430,14 @@ Design principles
 These principles guided the template's design and should guide future changes:
 
 **Lifecycle before CLI**
-    Infrastructure concerns (logging, signals, asyncio) are settled before
+    Infrastructure concerns (logging, signals) are settled before
     Typer parses a single argument.  This means errors during startup produce
     clean log output rather than tracebacks that bypass the logging system.
 
 **Single setup call per concern**
-    ``setup_logging()`` is called exactly once, in the app callback.  The
-    ``AppSettings`` INI file is written exactly once, on first run.  Duplicate
-    setup calls are bugs, not idempotent operations.
+    ``setup_logging()`` is called exactly once, in the app callback, and the
+    settings are loaded exactly once per run.  Duplicate setup calls are bugs,
+    not idempotent operations.
 
 **Stubs over empty files**
     ``core/`` contains working stubs rather than empty files.  A stub

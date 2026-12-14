@@ -12,6 +12,7 @@ Patterns demonstrated
 from __future__ import annotations
 
 import configparser
+import logging
 
 import pytest
 import typer
@@ -32,12 +33,20 @@ class TestAppSettingsDefaults:
         settings = AppSettings()
         assert settings.log_level is None
 
-    def test_settings_file_is_created_on_first_run(self, isolated_app_location):
-        """Constructing AppSettings must create the settings INI file."""
+    def test_loading_writes_nothing(self, isolated_app_location):
+        """Loading only reads: without a settings file, none is created."""
         data_dir = isolated_app_location[2]  # AppLocation.AppDataDir == 2
         AppSettings()
-        ini_files = list(data_dir.glob("*.ini"))
-        assert len(ini_files) == 1
+        assert list(data_dir.iterdir()) == []
+
+    def test_loading_without_data_dir_creates_nothing(self, isolated_app_location):
+        data_dir = isolated_app_location[2]
+        data_dir.rmdir()
+
+        settings = AppSettings()
+
+        assert settings.log_level is None
+        assert not data_dir.exists()
 
 
 # ---------------------------------------------------------------------------
@@ -124,13 +133,45 @@ class TestAppSettingsResilience:
             "Expected a warning about invalid settings"
         )
 
-    def test_missing_settings_file_creates_new_one(self, isolated_app_location):
-        data_dir = isolated_app_location[2]
-        ini_path = data_dir / AppSettings.SETTINGS_FILE_NAME
-        assert not ini_path.exists()
+    @pytest.mark.parametrize(
+        "content",
+        [b"log_level = debug\n", b"[DEFAULT]\nlog_level = \xff\xfe\n"],
+        ids=["no-section-header", "not-utf8"],
+    )
+    def test_unreadable_file_falls_back_to_defaults(self, isolated_app_location, caplog, content):
+        ini_path = isolated_app_location[2] / AppSettings.SETTINGS_FILE_NAME
+        ini_path.write_bytes(content)
 
-        AppSettings()  # should create the file
-        assert ini_path.exists()
+        with caplog.at_level(logging.WARNING, logger="scaldys_template.cli.settings"):
+            settings = AppSettings()
+
+        assert settings.log_level is None
+        assert any("Unreadable settings file" in r.message for r in caplog.records)
+        assert ini_path.read_bytes() == content
+
+    def test_file_that_cannot_be_opened_falls_back_to_defaults(self, isolated_app_location, caplog):
+        # A directory where the file should be: it exists, but cannot be opened as a file.
+        (isolated_app_location[2] / AppSettings.SETTINGS_FILE_NAME).mkdir()
+
+        with caplog.at_level(logging.WARNING, logger="scaldys_template.cli.settings"):
+            settings = AppSettings()
+
+        assert settings.log_level is None
+        assert any("Unreadable settings file" in r.message for r in caplog.records)
+
+    def test_save_creates_missing_directory_and_file(self, isolated_app_location):
+        data_dir = isolated_app_location[2]
+        data_dir.rmdir()
+        settings = AppSettings()
+        settings.log_level = "debug"
+
+        settings.save()
+
+        ini_path = data_dir / AppSettings.SETTINGS_FILE_NAME
+        assert ini_path.read_text(encoding="utf-8").splitlines()[:2] == [
+            "[DEFAULT]",
+            "log_level = debug",
+        ]
 
 
 # ---------------------------------------------------------------------------

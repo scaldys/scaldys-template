@@ -49,6 +49,12 @@ class TestSettingsCommand:
         assert result.exit_code == 0, result.output
         assert "error" in result.output
 
+    def test_show_without_file_creates_none(self, isolated_app_location) -> None:
+        result = runner.invoke(app, ["settings"])
+
+        assert result.exit_code == 0, result.output
+        assert not _ini(isolated_app_location).exists()
+
     def test_set_level_persists(self, isolated_app_location) -> None:
         result = runner.invoke(app, ["settings", "log", "warning"])
 

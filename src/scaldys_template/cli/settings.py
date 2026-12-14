@@ -7,7 +7,6 @@ callback, and shares it through the Typer context: commands call ``get_app_setti
 """
 
 import configparser
-import contextlib
 import logging
 from pathlib import Path
 from typing import Any, Literal, cast
@@ -37,16 +36,19 @@ class AppSettings:
     """
     Persistent application settings, backed by an INI file in the configuration directory.
 
-    Creating an instance loads the file, or creates it with the defaults when it is missing;
-    invalid values are logged and replaced by the defaults.
+    Creating an instance only reads: a missing file gives the defaults. A file that cannot
+    be opened or parsed (not INI, not UTF-8), or that holds invalid values, is logged and
+    replaced by the defaults; the file is left unchanged. Nothing is written until
+    :meth:`save`.
     """
 
     SETTINGS_FILE_NAME = f"{PACKAGE_NAME}_settings.ini"
 
     def __init__(self) -> None:
-        self._settings_file_path: Path | None = None
-        self._model: _SettingsModel = _SettingsModel()
-        self._initialize()
+        self._settings_file_path: Path = (
+            AppLocation.get_directory(AppLocation.AppDataDir) / self.SETTINGS_FILE_NAME
+        )
+        self._model: _SettingsModel = self._load()
 
     # ------------------------------------------------------------------
     # Public API
@@ -63,46 +65,53 @@ class AppSettings:
         self._model = _SettingsModel(log_level=cast(_LogLevel, value or ""))
 
     def save(self) -> None:
-        """Write the settings to the INI file; does nothing when no file location is known."""
-        logger.debug("Saving application settings")
-        if self._settings_file_path is None:
-            logger.debug("The settings file is not defined (None). Settings not persisted...")
-            return
+        """
+        Write the settings to the INI file (UTF-8), creating its directory if needed.
+
+        Raises
+        ------
+        OSError
+            If the directory or the file cannot be written.
+        """
+        logger.debug("Saving application settings to %s", self._settings_file_path)
         config = configparser.ConfigParser()
         config["DEFAULT"] = {
             "log_level": self._model.log_level,
         }
-        with self._settings_file_path.open("w") as configfile:
+        self._settings_file_path.parent.mkdir(parents=True, exist_ok=True)
+        with self._settings_file_path.open("w", encoding="utf-8") as configfile:
             config.write(configfile)
 
     # ------------------------------------------------------------------
     # Internal
     # ------------------------------------------------------------------
 
-    def _initialize(self) -> None:
-        settings_dir = AppLocation.get_directory(AppLocation.AppDataDir)
-        if not settings_dir.exists():
-            settings_dir.mkdir(parents=True)
-
-        self._settings_file_path = settings_dir / self.SETTINGS_FILE_NAME
+    def _load(self) -> _SettingsModel:
+        """Read the INI file; return the defaults when it is missing or invalid."""
         if not self._settings_file_path.exists():
-            self.save()
+            logger.info("No settings file at %s; using defaults", self._settings_file_path)
+            return _SettingsModel()
 
-        logger.info("Loading application settings")
-
+        logger.info("Loading application settings from %s", self._settings_file_path)
         config = configparser.ConfigParser()
-        config.read(str(self._settings_file_path))
-        raw: dict[str, Any] = {}
-        with contextlib.suppress(KeyError):
-            raw = dict(config["DEFAULT"])
+        try:
+            # read_file, not read: read() silently skips a file it cannot open.
+            with self._settings_file_path.open(encoding="utf-8") as settings_file:
+                config.read_file(settings_file)
+        except (OSError, configparser.Error, UnicodeDecodeError) as exc:
+            logger.warning(
+                "Unreadable settings file %s: %s. Using defaults.", self._settings_file_path, exc
+            )
+            return _SettingsModel()
+        raw: dict[str, Any] = dict(config["DEFAULT"])
 
         try:
-            self._model = _SettingsModel(**raw)
+            return _SettingsModel(**raw)
         except ValidationError as exc:
             logger.warning(
-                "Invalid settings in %s: %s. Using defaults.", self.SETTINGS_FILE_NAME, exc
+                "Invalid settings in %s: %s. Using defaults.", self._settings_file_path, exc
             )
-            self._model = _SettingsModel()
+            return _SettingsModel()
 
 
 def get_app_settings(ctx: typer.Context) -> AppSettings:

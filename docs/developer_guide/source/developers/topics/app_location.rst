@@ -140,4 +140,4 @@ To add a new directory constant (e.g., ``CacheDir``):
    sub-directory for the new type.
 
 4. Ensure the directory is created on demand wherever it is first used (follow
-   the pattern in ``setup_logging()`` and ``AppSettings._initialize()``).
+   the pattern in ``setup_logging()`` and ``AppSettings.save()``).
