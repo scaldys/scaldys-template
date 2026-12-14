@@ -43,6 +43,10 @@
     ``__about__`` and ``__main__`` in strict mode (``strict`` list in
     ``pyproject.toml``); ``tk`` stays in basic mode for now.  ``typings/``
     holds a stub for ``art``, which ships no types.
+  - CI (GitHub and GitLab) runs every check on every branch and pull
+    request: the lock-file check, ruff lint and pyright no longer run only
+    on ``main`` and ``develop``.  pyright checks the tests too, as the local
+    definition of done does.
   - ruff checks docstrings (``D`` rules, NumPy convention); tests may omit
     docstrings, but those they have follow the same format.
 

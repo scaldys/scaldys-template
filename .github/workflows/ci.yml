@@ -19,12 +19,12 @@ jobs:
           python-version: "3.13"
       - uses: astral-sh/setup-uv@v6
 
+      # Every check runs on every branch and pull request, as in the local
+      # definition of done (AGENTS.md).
       - name: UV verify lock file
-        if: github.ref_name == 'main' || github.ref_name == 'develop'
         run: uv lock --locked
 
       - name: Ruff lint
-        if: github.ref_name == 'main' || github.ref_name == 'develop'
         run: uv run ruff check .
 
       - name: Ruff format
@@ -34,10 +34,7 @@ jobs:
         run: uv run mdformat --check README.md
 
       - name: PyRight type consistency
-        if: github.ref_name == 'main' || github.ref_name == 'develop'
-        run: |
-          uv sync
-          uv run pyright ./src
+        run: uv run pyright
 
   test:
     name: Run tests

@@ -41,7 +41,8 @@ def has_svg_support() -> bool:
         return _SVG_SUPPORT_CACHE
 
     try:
-        import tksvg  # type: ignore[import-not-found]
+        # Optional and Windows-only: not installed on Linux/macOS.
+        import tksvg  # pyright: ignore[reportMissingImports]
 
         if tksvg is not None:
             _SVG_SUPPORT_CACHE = True

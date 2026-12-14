@@ -17,7 +17,8 @@ from lxml import etree
 # fall back to native Tk 8.7+ SVG support in svg_to_image().
 _tksvg_import_error: Exception | None = None
 try:
-    import tksvg
+    # Optional and Windows-only: not installed on Linux/macOS, where pyright cannot resolve it.
+    import tksvg  # pyright: ignore[reportMissingImports]
 except (ImportError, RuntimeError) as e:
     tksvg = None
     _tksvg_import_error = e

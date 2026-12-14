@@ -335,13 +335,13 @@ uv run pytest -m "not slow"
 uv run pytest --cov=src/scaldys_template --cov-report=term-missing
 
 # Lint and check formatting
-uv run ruff check ./src
+uv run ruff check .
 
 # Format code
-uv run ruff format ./src
+uv run ruff format .
 
 # Check types
-uv run pyright ./src
+uv run pyright
 
 # Build documentation
 uv run sphinx-build docs/user_guide/source docs/_build

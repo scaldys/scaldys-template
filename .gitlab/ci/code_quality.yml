@@ -5,20 +5,14 @@ code_quality:
     UV_CACHE_DIR: .uv-cache
   before_script:
     - curl -LsSf https://astral.sh/uv/install.sh | sh
-    - export PATH="$HOME/.cargo/bin:$PATH"
+    - export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+  # Every check runs on every branch, as in the local definition of done (AGENTS.md).
   script:
-    - |
-      if [ "$CI_COMMIT_BRANCH" = "main" ] || [ "$CI_COMMIT_BRANCH" = "develop" ]; then
-        uv lock --locked
-        uv run ruff check .
-      fi
+    - uv lock --locked
+    - uv run ruff check .
     - uv run ruff format --diff .
     - uv run mdformat --check README.md
-    - |
-      if [ "$CI_COMMIT_BRANCH" = "main" ] || [ "$CI_COMMIT_BRANCH" = "develop" ]; then
-        uv sync
-        uv run pyright ./src
-      fi
+    - uv run pyright
   cache:
     key:
       files:
