@@ -185,7 +185,7 @@ class DatabaseConnection:
     # Query execution
     # ------------------------------------------------------------------
 
-    def execute(self, query: str, params: tuple = ()) -> list[dict]:
+    def execute(self, query: str, params: tuple[object, ...] = ()) -> list[dict[str, object]]:
         """
         Execute a parameterised SQL query and return the result rows.
 
@@ -193,12 +193,12 @@ class DatabaseConnection:
         ----------
         query : str
             SQL statement.  Use %s (DB-API 2.0) or ? (sqlite3) placeholders.
-        params : tuple
+        params : tuple[object, ...]
             Positional parameters bound to the query placeholders.
 
         Returns
         -------
-        list[dict]
+        list[dict[str, object]]
             Each dict maps column name → value.  Empty list for statements
             that produce no rows (INSERT, UPDATE, DELETE).
 
@@ -222,7 +222,7 @@ class DatabaseConnection:
 
         # Stub: return a small set of fake rows so callers have something to
         # work with without a real database.
-        stub_rows = [
+        stub_rows: list[dict[str, object]] = [
             {"id": 1, "name": "stub_row_1", "value": 42},
             {"id": 2, "name": "stub_row_2", "value": 99},
         ]

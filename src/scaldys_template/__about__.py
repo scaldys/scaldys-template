@@ -18,7 +18,13 @@ APP_NAME = "Scaldys-Template"
 PACKAGE_NAME = "scaldys_template"
 ORGANIZATION_NAME = "Scaldys"
 
-try:
-    VERSION = version(PACKAGE_NAME)
-except PackageNotFoundError:
-    VERSION = "0.0.0"
+
+def _installed_version() -> str:
+    """Return the installed distribution's version, or ``"0.0.0"`` when not installed."""
+    try:
+        return version(PACKAGE_NAME)
+    except PackageNotFoundError:
+        return "0.0.0"
+
+
+VERSION = _installed_version()

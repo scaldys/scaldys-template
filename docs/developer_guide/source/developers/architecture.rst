@@ -80,9 +80,8 @@ The numbered sequence in ``main()`` is intentional and must not be reordered:
         _pre_init_logging()                # (2) CRITICAL-only stderr fallback
         _setup_crash_hook()                # (3) clean exit on unhandled exceptions
         _setup_signal_handlers()           # (4) graceful shutdown on SIGINT/SIGTERM
-        _setup_asyncio_policy()            # (5) correct event loop for Windows async I/O
-        _validate_environment()            # (6) fail fast on bad environment
-        app()                              # (7) Typer CLI — calls setup_logging via callback
+        _validate_environment()            # (5) fail fast on bad environment
+        app()                              # (6) Typer CLI — calls setup_logging via callback
 
 **Why the ordering matters:**
 
@@ -91,7 +90,7 @@ The numbered sequence in ``main()`` is intentional and must not be reordered:
    ``main()`` and ``freeze_support()`` intercepts it before any side effects.
 
 2. Pre-init logging installs a CRITICAL-only ``basicConfig`` fallback so any
-   exception raised in steps 3–6 is visible on stderr instead of being silently
+   exception raised in steps 3–5 is visible on stderr instead of being silently
    swallowed.
 
 3. The crash hook replaces ``sys.excepthook``.  If this is installed after
@@ -100,10 +99,7 @@ The numbered sequence in ``main()`` is intentional and must not be reordered:
 4. Signal handlers must be registered from the main thread before any other
    threads are created.
 
-5. The asyncio event loop policy must be set before the first event loop is
-   created — that happens inside ``asyncio.run()`` in ``async_processor.py``.
-
-6. Environment validation is a fast-fail guard; it runs before Typer/Click
+5. Environment validation is a fast-fail guard; it runs before Typer/Click
    start parsing, so the error message is clean rather than a Typer usage
    error.
 

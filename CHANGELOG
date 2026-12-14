@@ -37,7 +37,18 @@
     and ``.claude/settings.json`` (``.gitignore`` now ignores only
     ``.claude/settings.local.json``).
 
+**Changed**
+
+  - pyright checks ``cli``, ``common``, ``core``, ``_pyinstaller``,
+    ``__about__`` and ``__main__`` in strict mode (``strict`` list in
+    ``pyproject.toml``); ``tk`` stays in basic mode for now.  ``typings/``
+    holds a stub for ``art``, which ships no types.
+
 **Removed**
+
+  - The ``_setup_asyncio_policy()`` start-up step: Python has used the
+    Proactor event loop on Windows by default since 3.8, so the step did
+    nothing, and ``asyncio.set_event_loop_policy`` is deprecated in 3.14.
 
   - ``src/scaldys_template.py`` and the ``__main__`` block of
     ``cli/cli.py``: both started the CLI without the lifecycle set-up of

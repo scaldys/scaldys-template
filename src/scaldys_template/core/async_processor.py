@@ -179,21 +179,14 @@ async def _run_pipeline(
                     elapsed_ms=timeout_per_item * 1000.0,
                     error=f"Timed out after {timeout_per_item:.1f}s",
                 )
-            elif isinstance(outcome, BaseException):
+            else:
+                # Any other exception: with return_exceptions=True, gather returns it
+                # as the item's result instead of cancelling the sibling tasks.
                 result = ProcessingResult(
                     item_id=item_id,
                     value=None,
                     elapsed_ms=0.0,
                     error=str(outcome),
-                )
-            else:
-                # Should never happen — asyncio.gather returns either a result
-                # or an exception when return_exceptions=True.
-                result = ProcessingResult(
-                    item_id=item_id,
-                    value=None,
-                    elapsed_ms=0.0,
-                    error="Unknown outcome from asyncio.gather",
                 )
 
             logger.debug(

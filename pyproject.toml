@@ -102,6 +102,16 @@ pythonVersion = "3.13"
 venvPath = "."
 venv = ".venv"
 typeCheckingMode = "basic"
+# Packages checked in strict mode. The list only grows; tk/ is next (most of its
+# errors come from ttkbootstrap, which ships no types).
+strict = [
+    "src/scaldys_template/__about__.py",
+    "src/scaldys_template/__main__.py",
+    "src/scaldys_template/_pyinstaller",
+    "src/scaldys_template/cli",
+    "src/scaldys_template/common",
+    "src/scaldys_template/core",
+]
 
 # Added for environment on GitHub to run actions
 #[tool.uv.extra-build-dependencies]

@@ -27,7 +27,8 @@ from scaldys_template.cli.settings import AppSettings
 from scaldys_template.common.logging import setup_logging
 
 if TYPE_CHECKING:
-    # Typer vendors its own click (typer._click) and exports no public HelpFormatter.
+    # Typer vendors its own click (typer._click); TyperGroup.format_help is typed with it.
+    from typer._click.core import Context
     from typer._click.formatting import HelpFormatter
 
 console = Console()
@@ -55,13 +56,13 @@ def version_callback(value: bool) -> None:
 class HeaderGroup(TyperGroup):
     """Typer command group that prints the application name as ASCII art above the help."""
 
-    def format_help(self, ctx: typer.Context, formatter: "HelpFormatter") -> None:
+    def format_help(self, ctx: "Context", formatter: "HelpFormatter") -> None:
         """
         Print the ASCII-art header, then the standard help.
 
         Parameters
         ----------
-        ctx : typer.Context
+        ctx : Context
             Context of the command whose help is shown.
         formatter : HelpFormatter
             Click help formatter, passed on to the standard help.
@@ -126,4 +127,3 @@ app.command()(cmd_analyze.analyze)
 app.command()(cmd_export.export)
 app.command()(cmd_process.process)
 app.add_typer(cmd_settings.app, name="settings")
-

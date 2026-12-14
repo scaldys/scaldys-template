@@ -1,4 +1,7 @@
 # cython: language_level=3
+# matplotlib annotates its plotting methods with untyped **kwargs, which strict mode
+# reports as "partially unknown"; everything else in this module is checked strictly.
+# pyright: reportUnknownMemberType=false
 
 """
 ``analyze`` CLI command — headless signal analysis.
@@ -238,7 +241,8 @@ def _save_plots(
     composite = signal_data.composite[::step]
 
     # Time domain
-    fig, ax = plt.subplots(figsize=(10, 4))
+    fig = plt.figure(figsize=(10, 4))
+    ax = fig.add_subplot()
     ax.plot(t, composite, linewidth=0.8, label="Composite")
     if signal_data.noise.any():
         ax.plot(
@@ -256,7 +260,8 @@ def _save_plots(
     console.print(f"  Time plot    → [cyan]{td_png}[/cyan]")
 
     # Spectrum
-    fig, ax = plt.subplots(figsize=(10, 4))
+    fig = plt.figure(figsize=(10, 4))
+    ax = fig.add_subplot()
     ax.plot(fft_result.frequencies, fft_result.magnitude_db, linewidth=0.8)
     ax.set_xlabel("Frequency (Hz)")
     ax.set_ylabel("Magnitude (dB)")
@@ -269,7 +274,8 @@ def _save_plots(
     console.print(f"  Spectrum     → [cyan]{sp_png}[/cyan]")
 
     # Phase
-    fig, ax = plt.subplots(figsize=(10, 4))
+    fig = plt.figure(figsize=(10, 4))
+    ax = fig.add_subplot()
     ax.plot(fft_result.frequencies, fft_result.phase_deg, linewidth=0.6, alpha=0.8)
     ax.set_xlabel("Frequency (Hz)")
     ax.set_ylabel("Phase (°)")

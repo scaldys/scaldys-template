@@ -23,7 +23,7 @@ application needs to address:
 
 **1. Lifecycle management** (``src/scaldys_template/__main__.py``)
     A numbered startup sequence — freeze support, pre-init logging, crash hook,
-    signal handlers, asyncio policy, environment validation — that runs *before*
+    signal handlers, environment validation — that runs *before*
     the CLI argument parser touches ``sys.argv``.  The ordering is intentional
     and documented in the module docstring.
 

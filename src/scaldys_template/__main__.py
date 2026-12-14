@@ -15,14 +15,13 @@ Its responsibilities are strictly lifecycle concerns that must be in place
   2. _pre_init_logging()               — CRITICAL-only stderr fallback so startup errors are visible
   3. _setup_crash_hook()               — clean handling of unhandled exceptions (log + exit 1)
   4. _setup_signal_handlers()          — SIGINT/SIGTERM → set shutdown_requested + clean exit
-  5. _setup_asyncio_policy()           — correct event loop policy on Windows for async I/O
-  6. _validate_environment()           — fail fast if the runtime environment is unsuitable
-  7. app()                             — hand off to the Typer CLI
+  5. _validate_environment()           — fail fast if the runtime environment is unsuitable
+  6. app()                             — hand off to the Typer CLI
 
 Logging is intentionally NOT fully configured here.  Full logging (log file,
 log level, JSON formatter) is set up in the Typer app callback in cli.py, once
 the user's --log / --verbose flags are known.  The pre-init fallback installed
-here only ensures that any crash *during* startup (steps 1-6) is visible.
+here only ensures that any crash *during* startup (steps 1-5) is visible.
 
 Long-running work honours a stop request through an event passed to it as a
 parameter.  The event the signal handlers set is
@@ -145,30 +144,6 @@ def _setup_signal_handlers() -> None:
         signal.signal(signal.SIGTERM, _handler)
 
 
-def _setup_asyncio_policy() -> None:
-    """
-    Set the appropriate asyncio event loop policy for the current platform.
-
-    On Windows, the default event loop changed from SelectorEventLoop to
-    ProactorEventLoop in Python 3.8.  ProactorEventLoop is required for:
-      - subprocess support (asyncio.create_subprocess_exec / shell)
-      - named pipes
-      - some SSL operations
-
-    If your application uses asyncio and needs any of these features on Windows,
-    this call must happen before the first event loop is created.
-
-    On macOS / Linux the default policy is already correct; this function is a
-    no-op there.
-    """
-    import asyncio
-
-    # sys.platform, not platform.system(): type checkers narrow on it, so the
-    # Windows-only policy class type-checks on every platform.
-    if sys.platform == "win32":
-        asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
-
-
 def _validate_environment() -> None:
     """
     Perform fast-fail environment checks before the CLI starts.
@@ -229,17 +204,15 @@ def main() -> None:
       2. Pre-init logging before anything that might raise an exception.
       3. Crash hook before any user code runs.
       4. Signal handlers before threads or subprocesses are spawned.
-      5. Asyncio policy before any event loop is created.
-      6. Environment validation before the CLI parses arguments.
-      7. app() — the Typer CLI takes over from here.
+      5. Environment validation before the CLI parses arguments.
+      6. app() — the Typer CLI takes over from here.
     """
     multiprocessing.freeze_support()  # (1) must be first for frozen multiprocessing
     _pre_init_logging()  # (2) CRITICAL-only fallback
     _setup_crash_hook()  # (3) clean exit on unhandled exceptions
     _setup_signal_handlers()  # (4) graceful shutdown on SIGINT/SIGTERM
-    _setup_asyncio_policy()  # (5) correct event loop for Windows async I/O
-    _validate_environment()  # (6) fail fast on bad environment
-    app()  # (7) Typer CLI — calls setup_logging via app callback
+    _validate_environment()  # (5) fail fast on bad environment
+    app()  # (6) Typer CLI — calls setup_logging via app callback
 
 
 if __name__ == "__main__":

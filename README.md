@@ -17,7 +17,7 @@ https://github.com/scaldys/scaldys-template
 - Command-line interface (CLI) built with Typer — global flags (`--log`,
   `--verbose`) resolved once before any subcommand runs
 - Application lifecycle entry point (`__main__.py`) covering freeze support,
-  crash hooks, signal handlers, asyncio policy, and environment validation
+  crash hooks, signal handlers, and environment validation
 - Reference implementations in `core/` for async processing pipelines
   (`async_processor.py`) and database abstraction (`database.py`)
 - Fast dependency management with `uv`
@@ -53,7 +53,7 @@ a technical list of all changes, see the [CHANGELOG](./CHANGELOG).
 ```
 src/scaldys_template/
 ├── __main__.py             ← lifecycle entry point (freeze_support, crash hook,
-│                             signal handlers, asyncio policy, env validation)
+│                             signal handlers, env validation)
 ├── cli/
 │   ├── cli.py              ← Typer app; owns the single setup_logging() call
 │   ├── settings.py         ← AppSettings: persisted log level (INI + Pydantic)
