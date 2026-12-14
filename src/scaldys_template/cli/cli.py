@@ -127,6 +127,3 @@ app.command()(cmd_export.export)
 app.command()(cmd_process.process)
 app.add_typer(cmd_settings.app, name="settings")
 
-
-if __name__ == "__main__":
-    app()

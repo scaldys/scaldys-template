@@ -172,14 +172,10 @@ uv run scaldys-template settings          # show current level
 uv run scaldys-template gui
 ```
 
-You can also run directly from the source directory:
+You can also run it as a module from the source directory:
 
 ```bash
-# using uv
-uv run scaldys-template.py
-
-# using Python directly
-python src/scaldys_template.py
+uv run python -m scaldys_template --help
 ```
 
 ### Building the Application

@@ -52,7 +52,6 @@ Running the Application
 
 From the source tree::
 
-    uv run python src/scaldys_template.py --help
     uv run python -m scaldys_template --help
 
 Or via the installed entry point (after ``uv sync``)::

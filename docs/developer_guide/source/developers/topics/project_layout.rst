@@ -45,7 +45,6 @@ Source tree (``src/``)
 .. code-block:: text
 
     src/
-    ├── scaldys_template.py          # Convenience alias: `python src/scaldys_template.py`
     └── scaldys_template/
         ├── __about__.py        # APP_NAME, PACKAGE_NAME, ORGANIZATION_NAME, VERSION
         ├── __init__.py         # Re-exports: from scaldys_template.cli import *; from scaldys_template.common import *
@@ -72,15 +71,14 @@ Source tree (``src/``)
         │   ├── app_location.py # AppLocation, is_frozen(), get_os_app_data_path()
         │   ├── logging.py      # setup_logging(), JsonFormatter, NonErrorFilter
         │   └── shutdown.py     # shutdown_requested — set by the signal handlers
-        └── core/
-            ├── __init__.py
+        └── core/               # namespace package: no __init__.py
             ├── async_processor.py  # process_items() — async pipeline template
             ├── database.py         # DatabaseConnection, ConnectionPool, transaction()
             └── export.py           # export_data() — data serialisation stub
 
-``src/scaldys_template.py`` is a one-liner (``from scaldys_template.cli.cli import app``) that
-makes ``python src/scaldys_template.py`` work without installing the package.  It is
-not part of the installed distribution.
+``scaldys_template/__main__.py`` is the only entry point: the ``scaldys-template``
+command, ``python -m scaldys_template`` and the frozen executable all start there, so the
+lifecycle set-up (logging, signal handling, shutdown) always runs before the CLI.
 
 
 Packaging tree (``packaging/``)

@@ -37,6 +37,13 @@
     and ``.claude/settings.json`` (``.gitignore`` now ignores only
     ``.claude/settings.local.json``).
 
+**Removed**
+
+  - ``src/scaldys_template.py`` and the ``__main__`` block of
+    ``cli/cli.py``: both started the CLI without the lifecycle set-up of
+    ``__main__.py`` (logging, signal handling, shutdown).  Use
+    ``python -m scaldys_template`` or the ``scaldys-template`` command.
+
 **Fixed**
 
   - Cooperative shutdown of ``process`` did nothing when the application ran
