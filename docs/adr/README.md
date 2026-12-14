@@ -16,6 +16,6 @@ reference application's history.
 | [0004](0004-pass-the-shutdown-event-as-a-parameter.md) | Pass the shutdown event as a parameter | Accepted |
 | [0005](0005-load-the-settings-once-per-run.md) | Load the settings once per run | Accepted |
 | [0006](0006-keep-the-package-root-free-of-cli-imports.md) | Keep the package root free of CLI imports | Accepted |
-| [0007](0007-run-the-gui-in-a-detached-process.md) | Run the GUI in a detached process | Proposed |
-| [0008](0008-store-settings-in-an-ini-file-validated-by-pydantic.md) | Store settings in an INI file validated by pydantic | Proposed |
+| [0007](0007-run-the-gui-in-a-detached-process.md) | Run the GUI in a detached process | Accepted |
+| [0008](0008-store-settings-in-an-ini-file-validated-by-pydantic.md) | Store settings in an INI file validated by pydantic | Accepted |
 | [0009](0009-stop-on-the-first-signal-abort-on-the-second.md) | Stop on the first signal, abort on the second | Accepted |

@@ -1,6 +1,6 @@
 # 0008. Store settings in an INI file validated by pydantic
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 
 ## Context

@@ -1,6 +1,6 @@
 # 0007. Run the GUI in a detached process
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 
 ## Context
