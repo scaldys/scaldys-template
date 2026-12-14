@@ -105,7 +105,7 @@ class MenuBar(tb.Frame):
         file_menu.add_cascade(label="Recent Files", menu=self._recent_menu_nt)
 
         file_menu.add_separator()
-        file_menu.add_command(label="Exit", accelerator="Ctrl+Q", command=self.master.destroy)  # type: ignore[attr-defined]
+        file_menu.add_command(label="Exit", accelerator="Ctrl+Q", command=self.master.destroy)
         file_btn["menu"] = file_menu
 
         # Analyzer menu
@@ -133,7 +133,7 @@ class MenuBar(tb.Frame):
 
     def _build_standard_menubar(self) -> None:
         """Standard ``tk.Menu`` for macOS / Linux."""
-        menubar = tk.Menu(self.master)  # type: ignore[arg-type]
+        menubar = tk.Menu(self.master)
 
         file_menu = tk.Menu(menubar, tearoff=0)
         file_menu.add_command(label="Open…", accelerator="Ctrl+O", command=self._cmd_open)
@@ -146,7 +146,7 @@ class MenuBar(tb.Frame):
         file_menu.add_cascade(label="Recent Files", menu=self._recent_menu_std)
 
         file_menu.add_separator()
-        file_menu.add_command(label="Exit", accelerator="Ctrl+Q", command=self.master.destroy)  # type: ignore[attr-defined]
+        file_menu.add_command(label="Exit", accelerator="Ctrl+Q", command=self.master.destroy)
         menubar.add_cascade(label="File", menu=file_menu)
 
         analyzer_menu = tk.Menu(menubar, tearoff=0)
@@ -158,7 +158,7 @@ class MenuBar(tb.Frame):
         help_menu.add_command(label="About", command=self._cmd_about)
         menubar.add_cascade(label="Help", menu=help_menu)
 
-        self.master.config(menu=menubar)  # type: ignore[attr-defined]
+        self._app.config(menu=menubar)
 
     # ------------------------------------------------------------------
     # Recent Files helpers
@@ -174,7 +174,7 @@ class MenuBar(tb.Frame):
         for path in recent:
             menu.add_command(
                 label=str(path),
-                command=lambda p=path: self._app.app_open_recent_file(p),  # type: ignore[misc]
+                command=lambda p=path: self._app.app_open_recent_file(p),
             )
 
     def rebuild_recent_files_menu(self) -> None:
@@ -203,7 +203,7 @@ class MenuBar(tb.Frame):
         self._app.analyzer_frame._on_reset()
 
     def _cmd_about(self) -> None:
-        AboutDialog(self.master)  # type: ignore[arg-type]
+        AboutDialog(self.master)
 
 
 # ---------------------------------------------------------------------------
@@ -224,9 +224,9 @@ class ToolBar(tb.Frame):
         Background colour derived from the active theme.
     """
 
-    def __init__(self, master: tk.Misc, fg_color: str, bg_color: str, **kwargs: Any) -> None:
+    def __init__(self, master: "Application", fg_color: str, bg_color: str, **kwargs: Any) -> None:
         super().__init__(master, **kwargs)
-        self._app = master  # Added reference to app
+        self._app = master
         self._fg_color = fg_color
         self._bg_color = bg_color
         self._load_icons()
@@ -275,7 +275,7 @@ class ToolBar(tb.Frame):
             image=self._img_open,
             compound="left",
             style=Styles.BARS_BUTTON,
-            command=lambda: self._app.app_open_file(),  # type: ignore[attr-defined]
+            command=lambda: self._app.app_open_file(),
         )
         self._open_btn.pack(side="left", ipadx=5, ipady=5)
 
@@ -285,7 +285,7 @@ class ToolBar(tb.Frame):
             image=self._img_save,
             compound="left",
             style=Styles.BARS_BUTTON,
-            command=lambda: self._app.app_save_file(),  # type: ignore[attr-defined]
+            command=lambda: self._app.app_save_file(),
         )
         self._save_btn.pack(side="left", ipadx=5, ipady=5)
 
@@ -298,7 +298,7 @@ class ToolBar(tb.Frame):
             image=self._img_run,
             compound="left",
             style=Styles.BARS_BUTTON,
-            command=lambda: self._app.analyzer_frame._on_run(),  # type: ignore[attr-defined]
+            command=lambda: self._app.analyzer_frame._on_run(),
         )
         self._run_btn.pack(side="left", ipadx=5, ipady=5)
 
@@ -308,7 +308,7 @@ class ToolBar(tb.Frame):
             image=self._img_defaults,
             compound="left",
             style=Styles.BARS_BUTTON,
-            command=lambda: self._app.analyzer_frame._on_reset(),  # type: ignore[attr-defined]
+            command=lambda: self._app.analyzer_frame._on_reset(),
         )
         self._defaults_btn.pack(side="left", ipadx=5, ipady=5)
 
@@ -321,7 +321,7 @@ class ToolBar(tb.Frame):
             image=self._img_apply,
             compound="left",
             style=Styles.BARS_BUTTON,
-            command=lambda: self._app.editor_frame._handle_apply(),  # type: ignore[attr-defined]
+            command=lambda: self._app.editor_frame._handle_apply(),
         )
         # packed only in editor context
 
@@ -335,7 +335,7 @@ class ToolBar(tb.Frame):
         """
         if context == "analyzer":
             # Re-show toolbar if it was hidden (packed below menubar)
-            self.pack(side="top", fill="x", after=self._app.menubar)  # type: ignore[attr-defined]
+            self.pack(side="top", fill="x", after=self._app.menubar)
 
             # Enable and show all analyzer buttons
             self._open_btn.configure(state="normal")
@@ -353,7 +353,7 @@ class ToolBar(tb.Frame):
 
         elif context == "editor":
             # Re-show toolbar if it was hidden
-            self.pack(side="top", fill="x", after=self._app.menubar)  # type: ignore[attr-defined]
+            self.pack(side="top", fill="x", after=self._app.menubar)
 
             # Show Open/Save
             self._open_btn.configure(state="normal")
@@ -842,7 +842,7 @@ class Application(tb.Window):
         """Load parameters from *path* (used for both Open and Recent Files)."""
         try:
             params = load_parameters(path)
-        except Exception as exc:  # noqa: BLE001
+        except (OSError, ValueError) as exc:
             messagebox.showerror("Open Error", str(exc))
             return
         self.current_file = path
@@ -897,7 +897,7 @@ class Application(tb.Window):
         self.toolbar.set_context("analyzer")
         self._hide_all_content_frames()
         self.analyzer_frame.grid()
-        self.main_content = self.analyzer_frame  # type: ignore[assignment]
+        self.main_content = self.analyzer_frame
         self.menubar.main_content = self.main_content
 
     def show_editor_frame(self) -> None:
@@ -906,7 +906,7 @@ class Application(tb.Window):
         self.toolbar.set_context("editor")
         self._hide_all_content_frames()
         self.editor_frame.grid()
-        self.main_content = self.editor_frame  # type: ignore[assignment]
+        self.main_content = self.editor_frame
         self.menubar.main_content = self.main_content
 
     def show_ui_examples_frame(self) -> None:
@@ -915,7 +915,7 @@ class Application(tb.Window):
         self.toolbar.set_context("other")
         self._hide_all_content_frames()
         self.ui_examples_frame.grid()
-        self.main_content = self.ui_examples_frame  # type: ignore[assignment]
+        self.main_content = self.ui_examples_frame
         self.menubar.main_content = self.main_content
 
     def show_navigation_frame(self) -> None:
@@ -925,7 +925,7 @@ class Application(tb.Window):
         if self.main_content != self.navigation_frame:
             self._hide_all_content_frames()
             self.navigation_frame.grid()
-            self.main_content = self.navigation_frame  # type: ignore[assignment]
+            self.main_content = self.navigation_frame
             self.menubar.main_content = self.main_content
 
     # ------------------------------------------------------------------
@@ -982,8 +982,8 @@ class Application(tb.Window):
 
     def _on_global_node_select(self, hierarchy: str) -> None:
         """Handle node selection from the global navigation panel."""
-        if hasattr(self.main_content, "update_content"):
-            self.main_content.update_content(hierarchy)  # type: ignore[attr-defined]
+        if isinstance(self.main_content, NavigationFrame):
+            self.main_content.update_content(hierarchy)
 
 
 if __name__ == "__main__":

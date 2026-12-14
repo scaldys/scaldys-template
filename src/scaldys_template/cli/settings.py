@@ -27,7 +27,7 @@ class _SettingsModel(BaseModel):
 class AppSettings:
     SETTINGS_FILE_NAME = f"{PACKAGE_NAME}_settings.ini"
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._settings_file_path: Path | None = None
         self._model: _SettingsModel = _SettingsModel()
         self._initialize()

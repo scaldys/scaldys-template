@@ -17,7 +17,7 @@ from lxml import etree
 # fall back to native Tk 8.7+ SVG support in svg_to_image().
 _tksvg_import_error: Exception | None = None
 try:
-    import tksvg  # type: ignore[import-not-found]
+    import tksvg
 except (ImportError, RuntimeError) as e:
     tksvg = None
     _tksvg_import_error = e
@@ -119,7 +119,8 @@ def _svg_to_image_tksvg(
     scale: float,
     master: tkinter.Misc | None,
 ) -> PhotoImage:
-    assert tksvg is not None
+    if tksvg is None:
+        raise RuntimeError("tksvg is not installed: SVG icons cannot be rendered")
     kwargs: dict[str, object] = {"data": data}
     if master:
         kwargs["master"] = master

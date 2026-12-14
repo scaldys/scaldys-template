@@ -163,8 +163,10 @@ def _setup_asyncio_policy() -> None:
     """
     import asyncio
 
-    if platform.system() == "Windows":
-        asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())  # type: ignore[attr-defined]
+    # sys.platform, not platform.system(): type checkers narrow on it, so the
+    # Windows-only policy class type-checks on every platform.
+    if sys.platform == "win32":
+        asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
 
 
 def _validate_environment() -> None:

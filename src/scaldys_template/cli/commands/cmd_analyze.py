@@ -115,7 +115,7 @@ def analyze(
         console.print(f"Loading parameters from [cyan]{params_file}[/cyan]…")
         try:
             params = load_parameters(params_file)
-        except Exception as exc:
+        except (OSError, ValueError) as exc:
             err_console.print(
                 Panel(
                     f"[red]Failed to load parameters:[/red]\n{exc}",

@@ -64,11 +64,14 @@ def setup_logging(level: str | None = "info", verbose: bool = False) -> None:
 
     queue_handler = logging.getHandlerByName("queue_handler")
     if queue_handler is not None:
-        # Lines 1 and 3 below are needed for type consistency checking by PyRight
-        assert isinstance(queue_handler, QueueHandler)
+        if not isinstance(queue_handler, QueueHandler):
+            raise TypeError(
+                f"'queue_handler' is a {type(queue_handler).__name__}, not a QueueHandler"
+            )
         queue_listener = queue_handler.listener
-        # listener added in Python 3.12; can be None for older versions
-        assert queue_listener is not None
+        # dictConfig creates the listener when the handler is configured with a "listener"
+        if queue_listener is None:
+            raise RuntimeError("'queue_handler' has no listener")
         queue_listener.start()
         atexit.register(queue_listener.stop)
 

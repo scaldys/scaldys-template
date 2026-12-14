@@ -56,6 +56,13 @@
     package logger that ``setup_logging()`` configures), except
     ``__main__.py``; log calls pass their values as arguments, not
     f-strings.
+  - No ``# type: ignore`` left: 14 of the 29 were unnecessary, the others
+    are fixed at their cause (precise types for the toolbar's application
+    and the title-bar window, ``tkinter.messagebox`` imported, Windows-only
+    code behind ``sys.platform`` checks, so pyright passes on Windows, Linux
+    and macOS).  Runtime checks raise ``TypeError``/``RuntimeError`` instead
+    of using ``assert``; loading parameters catches only ``OSError`` and
+    ``ValueError``, and each remaining broad ``except`` says why.
   - Requires ``scaldys-project`` 0.60.0 or later (was 0.50.0), which provides
     ``ci audit`` and finds the PyInstaller hooks in the package.
 

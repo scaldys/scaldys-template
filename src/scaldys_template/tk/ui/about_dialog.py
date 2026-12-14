@@ -21,7 +21,7 @@ def _load_app_icon(size: int) -> Any:
     try:
         import sys
 
-        from PIL import Image, ImageTk  # type: ignore[import-untyped]
+        from PIL import Image, ImageTk
 
         candidates: list[Path] = []
 
@@ -37,8 +37,7 @@ def _load_app_icon(size: int) -> Any:
             Path(__file__).parents[4] / "packaging" / "windows" / "scaldys-template.ico"
         )
 
-        # Image.Resampling.LANCZOS (Pillow ≥ 9.1); fall back to the legacy int alias
-        resample = getattr(Image, "Resampling", Image).LANCZOS  # type: ignore[attr-defined]
+        resample = Image.Resampling.LANCZOS
 
         for path in candidates:
             if path.exists():

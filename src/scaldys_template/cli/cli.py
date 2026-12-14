@@ -1,5 +1,7 @@
 # cython: language_level=3
 
+from typing import TYPE_CHECKING
+
 import typer
 from art import text2art
 from rich.console import Console
@@ -17,6 +19,10 @@ from scaldys_template.cli.commands.arg_types import ARG_TYPE_LOG_LEVEL, ARG_TYPE
 from scaldys_template.cli.settings import AppSettings
 from scaldys_template.common.logging import setup_logging
 
+if TYPE_CHECKING:
+    # Typer vendors its own click (typer._click) and exports no public HelpFormatter.
+    from typer._click.formatting import HelpFormatter
+
 console = Console()
 
 
@@ -30,7 +36,7 @@ def version_callback(value: bool) -> None:
 
 
 class HeaderGroup(TyperGroup):
-    def format_help(self, ctx: typer.Context, formatter) -> None:
+    def format_help(self, ctx: typer.Context, formatter: "HelpFormatter") -> None:
         # With rich_markup_mode="rich", Typer bypasses the formatter and renders
         # options/commands via Rich directly, so formatter.write() ends up after the
         # panels. Instead, print the art straight to the console before the parent

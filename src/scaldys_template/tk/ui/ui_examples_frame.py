@@ -133,7 +133,8 @@ class UiExamplesFrame(tb.Frame):
         style = tb.Style()
         theme_names = style.theme_names()
         current_theme = style.theme
-        assert current_theme is not None
+        if current_theme is None:
+            raise RuntimeError("No ttkbootstrap theme is active")
 
         container = tb.Frame(self, padding=(10, 10, 10, 0))
         container.pack(fill=X, expand=YES)
@@ -316,7 +317,8 @@ class UiExamplesFrame(tb.Frame):
         style = tb.Style()
         theme_names = style.theme_names()
         current_theme = style.theme
-        assert current_theme is not None
+        if current_theme is None:
+            raise RuntimeError("No ttkbootstrap theme is active")
 
         group = tb.Labelframe(parent, text="Other input widgets", padding=10)
         group.pack(fill=BOTH, pady=(10, 5), expand=YES)

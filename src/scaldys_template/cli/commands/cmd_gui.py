@@ -19,7 +19,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 
@@ -77,7 +77,7 @@ def gui(
                         params = load_parameters(params_file)
                         app.analyzer_frame.set_parameters(params)
                         logger.info("Pre-loaded parameters from %s", params_file)
-                    except Exception as exc:  # noqa: BLE001
+                    except (OSError, ValueError) as exc:
                         logger.warning(
                             "Could not pre-load parameters from %s: %s", params_file, exc
                         )
@@ -114,7 +114,7 @@ def gui(
     # If --verbose is passed to the main CLI, don't redirect output so errors are visible.
     verbose = ctx.parent.params.get("verbose", False) if ctx.parent else False
 
-    kwargs: dict = {
+    kwargs: dict[str, Any] = {
         "env": env,
         "stdin": subprocess.DEVNULL,
         "stdout": None if verbose else subprocess.DEVNULL,

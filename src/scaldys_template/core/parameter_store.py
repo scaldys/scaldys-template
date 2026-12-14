@@ -80,8 +80,10 @@ def load_parameters(path: Path) -> SignalParameters:
     ------
     OSError
         If the file cannot be read.
-    pydantic.ValidationError
-        If the file content fails validation.
+    ValueError
+        If the file is not valid JSON (``json.JSONDecodeError``) or its content
+        fails validation (``pydantic.ValidationError``); both are subclasses of
+        ``ValueError``.
     """
     try:
         text = path.read_text(encoding="utf-8")

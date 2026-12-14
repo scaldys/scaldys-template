@@ -50,7 +50,8 @@ def _theme_colors() -> tuple[str, str, str, str]:
     """
     style = tb.Style()
     theme = style.theme
-    assert theme is not None
+    if theme is None:
+        raise RuntimeError("No ttkbootstrap theme is active")
     if theme.mode == "dark":
         fig_bg = "#1e1e2e"
         axes_bg = "#2a2a3e"

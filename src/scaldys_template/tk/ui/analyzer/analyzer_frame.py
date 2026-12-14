@@ -179,7 +179,7 @@ class AnalyzerFrame(tb.Frame):
                 fft = compute_fft(sd, params)
                 mtr = compute_metrics(sd, fft)
                 self._result_queue.put(("ok", sd, fft, mtr, params))
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:  # noqa: BLE001 — worker thread: report any failure to the UI
                 self._result_queue.put(("error", str(exc)))
 
         threading.Thread(target=_worker, daemon=True, name="signal-engine").start()
@@ -197,12 +197,12 @@ class AnalyzerFrame(tb.Frame):
         self._run_btn.configure(state="normal")
 
         if item[0] == "ok":
-            _, sd, fft, mtr, params = item  # type: ignore[misc]
+            _, sd, fft, mtr, params = item
             self._table_frame.update_results(sd, fft, mtr)
             self._plot_frame.update_plots(sd, fft, params)
             logger.info("Analysis complete")
         else:
-            msg = item[1]  # type: ignore[index]
+            msg = item[1]
             logger.error("Analysis failed: %s", msg)
             messagebox.showerror("Analysis Error", msg)
 
