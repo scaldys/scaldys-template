@@ -39,6 +39,8 @@
 
 **Changed**
 
+  - ``tests/unit/test_init.py`` checks the whole dependency rule of the
+    package root (``common/`` and ``__about__`` only), not just the CLI.
   - pyright checks ``cli``, ``common``, ``core``, ``_pyinstaller``,
     ``__about__`` and ``__main__`` in strict mode (``strict`` list in
     ``pyproject.toml``); ``tk`` stays in basic mode for now.  ``typings/``
