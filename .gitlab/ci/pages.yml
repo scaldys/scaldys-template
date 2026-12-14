@@ -8,7 +8,9 @@ pages:
     - export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
   script:
     - uv sync --only-group dev
-    - uv run sphinx-build -b html docs/user_guide/source build/user_guide/html
+    # Both guides, warnings as errors; only the user guide is published.
+    - uv run sphinx-build -W -b html docs/user_guide/source build/user_guide/html
+    - uv run sphinx-build -W -b html docs/developer_guide/source build/developer_guide/html
     - mv build/user_guide/html public
   artifacts:
     paths:

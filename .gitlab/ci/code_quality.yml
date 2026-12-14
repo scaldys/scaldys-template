@@ -20,6 +20,27 @@ code_quality:
     paths:
       - .uv-cache
 
+# Both guides, as the pages job builds them for a release, so a warning fails here
+# instead of at release time.
+docs:
+  stage: quality
+  image: python:3.13
+  variables:
+    UV_CACHE_DIR: .uv-cache
+  before_script:
+    - curl -LsSf https://astral.sh/uv/install.sh | sh
+    - export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+  script:
+    - uv sync --only-group dev
+    - uv run sphinx-build -W -b html docs/user_guide/source build/user_guide/html
+    - uv run sphinx-build -W -b html docs/developer_guide/source build/developer_guide/html
+  cache:
+    key:
+      files:
+        - uv.lock
+    paths:
+      - .uv-cache
+
 # A job of its own: a newly published advisory can fail it without any code change,
 # and must not hide the other results. Same as the `audit` job of ci.yml.
 audit:

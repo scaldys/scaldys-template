@@ -58,6 +58,23 @@ jobs:
         if: runner.os != 'Linux'
         run: uv run pytest -v --durations=0 --cov --cov-report=xml
 
+  docs:
+    # Both guides, as docs.yml builds them for a release, so a warning fails here
+    # instead of at release time.
+    name: Build documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install documentation dependencies
+        run: uv sync --only-group dev
+
+      - name: Build both guides (warnings are errors)
+        run: |
+          uv run sphinx-build -W -b html docs/user_guide/source build/user_guide/html
+          uv run sphinx-build -W -b html docs/developer_guide/source build/developer_guide/html
+
   audit:
     # A job of its own: a newly published advisory can fail it without any code
     # change, and must not hide the other results. `uv audit` is still a preview

@@ -47,6 +47,10 @@
     request: the lock-file check, ruff lint and pyright no longer run only
     on ``main`` and ``develop``.  pyright checks the tests too, as the local
     definition of done does.
+  - Documentation CI builds both guides with ``-W`` (warnings are errors):
+    on every branch (new ``docs`` job) and before publishing on a release
+    tag, which built only the user guide, without ``-W``.  Only the user
+    guide is published, as before.
   - ruff checks docstrings (``D`` rules, NumPy convention); tests may omit
     docstrings, but those they have follow the same format.
 
