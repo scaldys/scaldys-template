@@ -21,6 +21,8 @@ from typer.testing import CliRunner
 
 from scaldys_template.cli.cli import app
 
+pytestmark = pytest.mark.unit
+
 runner = CliRunner()
 
 
@@ -39,7 +41,6 @@ def invoke(*args: str, isolated=True, isolated_app_location=None) -> object:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestExportCommand:
     def test_help_text_accessible(self, isolated_app_location):
         result = runner.invoke(app, ["export", "--help"])

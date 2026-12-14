@@ -8,6 +8,8 @@ from typer.testing import CliRunner
 from scaldys_template.cli.cli import app
 from scaldys_template.core.signal_model import SignalParameters
 
+pytestmark = pytest.mark.integration
+
 runner = CliRunner()
 
 
@@ -17,7 +19,6 @@ def _write_params(path: Path, **overrides) -> None:
     path.write_text(params.model_dump_json(indent=2), encoding="utf-8")
 
 
-@pytest.mark.integration
 class TestAnalyzeCLI:
     def test_analyze_with_defaults_exits_zero(self, tmp_path: Path):
         out = tmp_path / "out"

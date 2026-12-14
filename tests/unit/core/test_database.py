@@ -25,6 +25,8 @@ from scaldys_template.core.database import (
     transaction,
 )
 
+pytestmark = pytest.mark.unit
+
 
 @pytest.fixture
 def config() -> DatabaseConfig:
@@ -41,7 +43,6 @@ def conn(config: DatabaseConfig) -> DatabaseConnection:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestDatabaseConfig:
     def test_default_host_is_localhost(self):
         cfg = DatabaseConfig()
@@ -61,7 +62,6 @@ class TestDatabaseConfig:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestDatabaseConnectionLifecycle:
     def test_not_connected_on_construction(self, conn: DatabaseConnection):
         assert conn._connected is False
@@ -94,7 +94,6 @@ class TestDatabaseConnectionLifecycle:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestDatabaseConnectionContextManager:
     def test_enter_sets_connected(self, config: DatabaseConfig):
         with DatabaseConnection(config) as c:
@@ -119,7 +118,6 @@ class TestDatabaseConnectionContextManager:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestDatabaseConnectionExecute:
     def test_execute_raises_when_not_connected(self, conn: DatabaseConnection):
         with pytest.raises(RuntimeError, match="not connected"):
@@ -146,7 +144,6 @@ class TestDatabaseConnectionExecute:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestTransaction:
     def test_normal_flow_logs_commit(
         self, config: DatabaseConfig, caplog: pytest.LogCaptureFixture
@@ -188,7 +185,6 @@ class TestTransaction:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestConnectionPool:
     def test_acquire_yields_connected_connection(self, config: DatabaseConfig):
         pool = ConnectionPool(config, max_connections=3)

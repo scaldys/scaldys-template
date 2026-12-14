@@ -9,8 +9,9 @@ from pydantic import ValidationError
 from scaldys_template.core.parameter_store import load_parameters, save_parameters
 from scaldys_template.core.signal_model import NoiseType, SignalParameters, SignalType
 
+pytestmark = pytest.mark.unit
 
-@pytest.mark.unit
+
 class TestSaveLoad:
     def test_round_trip_defaults(self, tmp_path: Path):
         original = SignalParameters()

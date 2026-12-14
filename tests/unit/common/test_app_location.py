@@ -24,12 +24,13 @@ from scaldys_template.common.app_location import (
     is_running_from_source,
 )
 
+pytestmark = pytest.mark.unit
+
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestAppLocationConstants:
     """The integer constants must not change — code elsewhere relies on them."""
 
@@ -48,7 +49,6 @@ class TestAppLocationConstants:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestGetDirectory:
     """Tests for AppLocation.get_directory using the isolated_app_location fixture."""
 
@@ -96,7 +96,6 @@ class TestGetDirectory:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestIsFrozen:
     def test_not_frozen_in_normal_runtime(self):
         # Running under pytest: sys.frozen is not set.
@@ -116,7 +115,6 @@ class TestIsFrozen:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestIsRunningFromSource:
     @pytest.mark.parametrize(
         "path_str, expected",
@@ -154,7 +152,6 @@ class TestIsRunningFromSource:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestGetOsAppDataPath:
     @pytest.mark.skipif(platform.system() != "Windows", reason="Windows-specific path logic")
     def test_windows_uses_localappdata(self, monkeypatch: pytest.MonkeyPatch):

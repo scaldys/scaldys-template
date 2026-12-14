@@ -12,6 +12,8 @@ from scaldys_template.core.signal_engine import (
 )
 from scaldys_template.core.signal_model import NoiseType, SignalParameters, SignalType
 
+pytestmark = pytest.mark.unit
+
 
 def _params(**kwargs: Any) -> SignalParameters:
     """Helper: create parameters with sane defaults overridden by *kwargs*."""
@@ -25,7 +27,6 @@ def _params(**kwargs: Any) -> SignalParameters:
     return SignalParameters(**defaults)
 
 
-@pytest.mark.unit
 class TestGenerateSignal:
     def test_output_shapes_match_expected_sample_count(self):
         params = _params(duration=0.1, sampling_rate=8000.0)
@@ -82,7 +83,6 @@ class TestGenerateSignal:
         assert np.mean(sd.composite) == pytest.approx(5.0, abs=0.01)
 
 
-@pytest.mark.unit
 class TestComputeFFT:
     def test_frequency_bins_length(self):
         params = _params(fft_size=512)
@@ -123,7 +123,6 @@ class TestComputeFFT:
         assert np.all(fft.phase_deg <= 180.0)
 
 
-@pytest.mark.unit
 class TestComputeMetrics:
     def test_rms_sine_is_amplitude_over_sqrt2(self):
         amplitude = 2.0

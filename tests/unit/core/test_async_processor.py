@@ -23,12 +23,13 @@ import pytest
 import scaldys_template.core.async_processor as _mod
 from scaldys_template.core.async_processor import ProcessingResult, process_items
 
+pytestmark = pytest.mark.unit
+
 # ---------------------------------------------------------------------------
 # ProcessingResult
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestProcessingResult:
     def test_success_when_no_error(self):
         r = ProcessingResult(item_id=1, value=2.0, elapsed_ms=10.0)
@@ -48,7 +49,6 @@ class TestProcessingResult:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestProcessItems:
     """Tests for the synchronous process_items() entry point."""
 
@@ -123,7 +123,6 @@ class TestProcessItems:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestRunPipelineAsync:
     """Direct tests of the async pipeline coroutine using pytest-asyncio.
 

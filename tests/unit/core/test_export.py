@@ -19,6 +19,8 @@ import pytest
 
 from scaldys_template.core.export import export_data
 
+pytestmark = pytest.mark.unit
+
 
 @pytest.fixture
 def config_file(tmp_path: Path) -> Path:
@@ -37,7 +39,6 @@ def output_dir(tmp_path: Path) -> Path:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestExportData:
     def test_creates_output_directory(self, config_file: Path, output_dir: Path):
         assert not output_dir.exists()

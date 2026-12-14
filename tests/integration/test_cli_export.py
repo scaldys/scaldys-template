@@ -25,6 +25,8 @@ from typer.testing import CliRunner
 
 from scaldys_template.cli.cli import app
 
+pytestmark = pytest.mark.integration
+
 runner = CliRunner()
 
 
@@ -38,7 +40,6 @@ def config_file(tmp_path: Path) -> Path:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.integration
 class TestCliExportIntegration:
     def test_export_creates_output_file(
         self, isolated_app_location, config_file: Path, tmp_path: Path

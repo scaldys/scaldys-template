@@ -10,8 +10,9 @@ from scaldys_template.core.signal_model import (
     WindowType,
 )
 
+pytestmark = pytest.mark.unit
 
-@pytest.mark.unit
+
 class TestFieldValidators:
     def test_defaults_are_valid(self):
         p = SignalParameters()
@@ -56,7 +57,6 @@ class TestFieldValidators:
             SignalParameters(phase_deg=361.0)
 
 
-@pytest.mark.unit
 class TestCrossFieldValidators:
     def test_nyquist_violation_raises(self):
         with pytest.raises(ValidationError, match="Nyquist|sampling rate|Sampling rate"):
@@ -91,7 +91,6 @@ class TestCrossFieldValidators:
         assert p.signal_type == SignalType.SQUARE
 
 
-@pytest.mark.unit
 class TestSerialization:
     def test_round_trip_json(self):
         original = SignalParameters(frequency=440.0, fft_size=2048)

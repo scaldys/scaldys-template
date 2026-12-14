@@ -9,11 +9,12 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.integration
+
 ROOT = Path(__file__).resolve().parents[2]
 HOOKS = ROOT / "src" / "scaldys_template" / "_pyinstaller" / "hooks"
 
 
-@pytest.mark.integration
 def test_pyinstaller_finds_the_hooks() -> None:
     pytest.importorskip("PyInstaller")
     # Wrapped by PyInstaller's isolated.decorate, which pyright cannot see through.
@@ -25,7 +26,6 @@ def test_pyinstaller_finds_the_hooks() -> None:
     assert HOOKS in found
 
 
-@pytest.mark.integration
 @pytest.mark.slow
 def test_wheel_carries_the_hooks(tmp_path: Path) -> None:
     uv = shutil.which("uv")

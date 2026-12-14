@@ -18,12 +18,13 @@ from pydantic import ValidationError
 
 from scaldys_template.cli.settings import AppSettings
 
+pytestmark = pytest.mark.unit
+
 # ---------------------------------------------------------------------------
 # Default state
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestAppSettingsDefaults:
     def test_log_level_is_none_when_unset(self, isolated_app_location):
         settings = AppSettings()
@@ -42,7 +43,6 @@ class TestAppSettingsDefaults:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestAppSettingsLogLevel:
     @pytest.mark.parametrize("level", ["off", "debug", "info", "warning", "error", "critical"])
     def test_set_valid_log_level(self, isolated_app_location, level: str):
@@ -73,7 +73,6 @@ class TestAppSettingsLogLevel:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestAppSettingsPersistence:
     def test_save_and_reload_preserves_log_level(self, isolated_app_location):
         """Setting a level, saving, then constructing a new AppSettings must
@@ -103,7 +102,6 @@ class TestAppSettingsPersistence:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestAppSettingsResilience:
     def test_corrupted_settings_falls_back_to_defaults(
         self, isolated_app_location, caplog: pytest.LogCaptureFixture

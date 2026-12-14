@@ -19,6 +19,8 @@ from scaldys_template.cli.cli import app
 from scaldys_template.cli.commands.cmd_process import _print_summary
 from scaldys_template.core.async_processor import ProcessingResult
 
+pytestmark = pytest.mark.unit
+
 runner = CliRunner()
 
 
@@ -27,7 +29,6 @@ runner = CliRunner()
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestPrintSummary:
     def test_empty_results_prints_message(self, capsys):
         _print_summary([], num_tasks=5)
@@ -56,7 +57,6 @@ class TestPrintSummary:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestProcessCommand:
     def _all_success_results(self, n: int) -> list[ProcessingResult]:
         return [

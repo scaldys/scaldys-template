@@ -27,13 +27,14 @@ from typer.testing import CliRunner
 
 from scaldys_template.cli.cli import app
 
+pytestmark = pytest.mark.integration
+
 runner = CliRunner()
 
 
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.integration
 @pytest.mark.slow
 class TestCliProcessIntegration:
     def test_process_runs_without_crashing(self, isolated_app_location):

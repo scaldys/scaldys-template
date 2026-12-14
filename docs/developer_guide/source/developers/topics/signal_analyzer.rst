@@ -821,9 +821,10 @@ Coverage breakdown
      - End-to-end CLI invocations via ``typer.testing.CliRunner``: CSV file
        creation, column headers, metrics values, force/no-force behaviour,
        invalid parameter file handling.
-   * - ``tests/unit/tk/test_app_state.py``
+   * - ``tests/unit/tk/test_app.py``
      - GUI state and navigation: sidebar expansion, button selection
-       highlighting, and view switching logic.
+       highlighting, view switching logic, and the toolbar's buttons per
+       view.
 
 GUI testing is performed using standard unit tests that instantiate the
 ``Application``.  These tests verify widget states and styles but require a

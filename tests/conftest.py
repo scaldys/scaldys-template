@@ -13,8 +13,10 @@ module              — one instance shared within a single test file.
 session             — one instance for the entire test run; use for expensive
                       setup (e.g. a real DB connection, a compiled binary).
 
-Pytest marks registered here
-------------------------------
+Pytest marks
+------------
+The marks are declared in ``[tool.pytest.ini_options]`` of ``pyproject.toml``.
+Every test module sets ``pytestmark = pytest.mark.unit`` (or ``integration``).
 Run selectively with:
     pytest -m unit            # fast unit tests only
     pytest -m integration     # integration tests only
@@ -23,30 +25,11 @@ Run selectively with:
 
 from __future__ import annotations
 
-import datetime
 from pathlib import Path
 
 import pytest
 
 from scaldys_template.common.app_location import AppLocation
-
-# ---------------------------------------------------------------------------
-# Mark registration
-# ---------------------------------------------------------------------------
-# Marks are declared in [tool.pytest.ini_options] in pyproject.toml.
-# This hook adds them to the --co output and suppresses "unknown mark" warnings.
-
-
-def pytest_configure(config: pytest.Config) -> None:
-    config.addinivalue_line("markers", "unit: Fast, isolated tests with no external I/O")
-    config.addinivalue_line(
-        "markers", "integration: Tests that use the filesystem or invoke the CLI"
-    )
-    config.addinivalue_line("markers", "slow: Tests that take significant time")
-    config.addinivalue_line(
-        "markers", "svg: Tests that require tksvg or native Tk 8.7+ SVG support"
-    )
-
 
 _SVG_SUPPORT_CACHE: bool | None = None
 
@@ -141,26 +124,3 @@ def isolated_app_location(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> di
 
     monkeypatch.setattr(AppLocation, "get_directory", staticmethod(_mock_get_directory))
     return dirs
-
-
-# ---------------------------------------------------------------------------
-# Legacy fixtures — kept for backwards compatibility
-# ---------------------------------------------------------------------------
-# These were present in the original conftest.py.  New tests should use
-# pytest's built-in `tmp_path` fixture instead of `temporary_test_directory`.
-
-
-@pytest.fixture(scope="session")
-def temporary_test_directory(tmpdir_factory) -> str:
-    """Session-scoped temporary directory (legacy; prefer pytest's tmp_path)."""
-    timestamp = f"{datetime.datetime.now(datetime.UTC):%Y-%m-%d_%H-%M-%S}"
-    return str(tmpdir_factory.mktemp(f"testrun-{timestamp}", numbered=False))
-
-
-@pytest.fixture(scope="session", autouse=True)
-def setup_test_data_if_not_exist() -> None:
-    """
-    Session-level setup hook.  Add global test-data preparation here if needed.
-    Stub: currently a no-op.  Kept as a template for projects that need
-    database seeding, fixture-file generation, etc. before any test runs.
-    """

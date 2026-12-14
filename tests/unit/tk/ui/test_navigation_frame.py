@@ -21,8 +21,9 @@ import ttkbootstrap as tb
 from scaldys_template.common.app_location import AppLocation
 from scaldys_template.tk.app import Application
 
+pytestmark = pytest.mark.unit
 
-@pytest.mark.unit
+
 @pytest.mark.svg
 class TestNavigationView:
     @pytest.fixture

@@ -24,12 +24,13 @@ from scaldys_template.common.logging import (
     setup_logging,
 )
 
+pytestmark = pytest.mark.unit
+
 # ---------------------------------------------------------------------------
 # NonErrorFilter
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestNonErrorFilter:
     """NonErrorFilter should pass DEBUG and INFO but block WARNING and above."""
 
@@ -64,7 +65,6 @@ class TestNonErrorFilter:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestJsonFormatter:
     """JsonFormatter should produce valid, well-structured JSON lines."""
 
@@ -124,7 +124,6 @@ class TestJsonFormatter:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.unit
 class TestSetupLogging:
     """Tests for the setup_logging() public function."""
 
