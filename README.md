@@ -65,7 +65,8 @@ src/scaldys_template/
 ├── common/
 │   ├── app_location.py     ← OS-aware path resolution (Windows/macOS/Linux,
 │   │                         source vs installed vs frozen)
-│   └── logging.py          ← QueueHandler-based JSON logging setup
+│   ├── logging.py          ← QueueHandler-based JSON logging setup
+│   └── shutdown.py         ← process-wide shutdown request (set on SIGINT/SIGTERM)
 ├── core/
 │   ├── export.py
 │   ├── async_processor.py  ← async pipeline pattern + sync wrapper

@@ -36,7 +36,8 @@ The module layout mirrors this split:
         │       └── cmd_settings.py # settings sub-app
         ├── common/
         │   ├── app_location.py     # AppLocation — cross-platform directory resolution
-        │   └── logging.py          # setup_logging(), JsonFormatter, NonErrorFilter
+        │   ├── logging.py          # setup_logging(), JsonFormatter, NonErrorFilter
+        │   └── shutdown.py         # shutdown_requested — set by the signal handlers
         ├── core/
         │   ├── async_processor.py  # process_items() — async pipeline template
         │   ├── database.py         # DatabaseConnection, ConnectionPool, transaction()
@@ -110,17 +111,24 @@ The numbered sequence in ``main()`` is intentional and must not be reordered:
 Shutdown event
 --------------
 
-``__main__.py`` exports a module-level ``threading.Event``:
+When SIGINT or SIGTERM arrives, the signal handler in ``__main__.py`` sets
+``common.shutdown.shutdown_requested`` (a ``threading.Event``) and raises
+``KeyboardInterrupt``; the event gives async or threaded code a chance to
+finish cleanly before the process exits.
+
+Long-running code receives the event as a parameter and checks it between
+units of work; it never looks it up itself.  The command passes it on:
 
 .. code-block:: python
 
-    from scaldys_template.__main__ import _shutdown_event
+    from scaldys_template.common.shutdown import shutdown_requested
 
-Any long-running loop — the async pipeline, a polling loop, a server — should
-check ``_shutdown_event.is_set()`` between iterations to participate in
-cooperative shutdown.  When SIGINT or SIGTERM arrives, the signal handler sets
-the event and raises ``KeyboardInterrupt``; the event gives async/threaded code
-a chance to drain cleanly before the process exits.
+    results = process_items(item_ids, stop_event=shutdown_requested)
+
+So ``core/`` stays free of any dependency on the CLI or the entry point, and a
+test passes its own event.  Never import ``scaldys_template.__main__``: under
+``python -m scaldys_template`` the entry point runs as ``__main__``, and the
+import would load a second copy of the module with its own state.
 
 
 CLI layer (``cli/``)
@@ -334,7 +342,7 @@ Key design decisions:
   gets a ``ProcessingResult`` regardless of success or failure.
 * **Per-item timeout via ``asyncio.wait_for``** — a slow item is cancelled and
   reported as a timeout error without affecting the rest of the batch.
-* **Batch size as the shutdown granularity** — ``_shutdown_event`` is only
+* **Batch size as the shutdown granularity** — the stop event is only
   checked between batches, so the pipeline always processes the current batch
   to completion before stopping.  This trades a small delay for a clean state.
 * **Progress callback protocol** — ``on_progress`` is a plain callable, not a

@@ -37,6 +37,17 @@
     and ``.claude/settings.json`` (``.gitignore`` now ignores only
     ``.claude/settings.local.json``).
 
+**Fixed**
+
+  - Cooperative shutdown of ``process`` did nothing when the application ran
+    as ``python -m scaldys_template`` (as the ``gui`` command starts it):
+    ``core/async_processor.py`` imported ``_shutdown_event`` from
+    ``scaldys_template.__main__``, which loaded a second copy of the entry
+    point whose event the signal handlers never set.  The event is now
+    ``common.shutdown.shutdown_requested``; ``process_items`` takes it as a
+    ``stop_event`` parameter, and ``core/`` no longer imports the entry
+    point.
+
 **Changed**
 
   - Requires ``scaldys-project`` 0.60.0 or later (was 0.50.0), which provides

@@ -46,7 +46,7 @@ application needs to address:
     A fully documented template for batched, concurrent async work callable
     from a synchronous Typer command.  Demonstrates per-item timeouts,
     ``return_exceptions=True`` gather, progress callbacks, cooperative shutdown
-    via ``_shutdown_event``, and a clean ``asyncio.run()`` wrapper.
+    through a ``stop_event`` parameter, and a clean ``asyncio.run()`` wrapper.
 
 **6. Database scaffold** (``src/scaldys_template/core/database.py``)
     Context-manager connection lifecycle, parameterised query stubs,

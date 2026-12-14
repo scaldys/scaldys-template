@@ -18,8 +18,10 @@ Key patterns demonstrated
   failing item does not cancel the rest
 - Per-item timeout via asyncio.wait_for
 - Progress callback protocol (callable, not a dependency on any specific UI)
-- Graceful cancellation: if the caller sets _shutdown_event the pipeline drains
-  its current batch and exits early rather than being killed mid-flight
+- Graceful cancellation: the caller passes a ``stop_event``; once it is set the
+  pipeline finishes its current batch and stops early rather than being killed
+  mid-flight.  The pipeline never looks up a global flag itself, so it stays
+  testable and free of any dependency on the CLI or the entry point
 - Clean sync wrapper (process_items) using asyncio.run() — the only place the
   event loop is created; commands that call this function stay fully synchronous
 """
@@ -29,6 +31,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import random
+import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
@@ -39,7 +42,7 @@ __all__ = ["ProcessingResult", "process_items"]
 logger = logging.getLogger(PACKAGE_NAME)
 
 # Batch size for cooperative shutdown checks.  The pipeline processes items in
-# groups of this size; between batches it checks _shutdown_event.
+# groups of this size; between batches it checks the stop event.
 _BATCH_SIZE = 20
 
 
@@ -120,6 +123,7 @@ async def _run_pipeline(
     item_ids: list[int],
     on_progress: Callable[[ProcessingResult], None] | None,
     timeout_per_item: float,
+    stop_event: threading.Event | None = None,
 ) -> list[ProcessingResult]:
     """
     Process all items concurrently, in batches, with per-item timeouts.
@@ -136,23 +140,22 @@ async def _run_pipeline(
         ProcessingResult.  Use this to update a progress bar or log status.
     timeout_per_item : float
         Maximum seconds to wait for a single item before treating it as failed.
+    stop_event : threading.Event or None
+        Checked before each batch; once set, no further batch starts.  ``None``
+        processes every item.
+
+    Returns
+    -------
+    list[ProcessingResult]
+        One result per processed item.
     """
-    # Import here to avoid a circular import if __main__ is not yet loaded
-    # (e.g. during unit tests that import this module directly).
-    try:
-        from scaldys_template.__main__ import _shutdown_event
-    except ImportError:
-        import threading
-
-        _shutdown_event = threading.Event()  # fallback: never set
-
     all_results: list[ProcessingResult] = []
 
     # Process in batches so we can check the shutdown event between batches
     # without leaving a large number of tasks in flight.
     for batch_start in range(0, len(item_ids), _BATCH_SIZE):
-        if _shutdown_event.is_set():
-            logger.info("Shutdown event detected — stopping pipeline early")
+        if stop_event is not None and stop_event.is_set():
+            logger.info("Stop requested — stopping pipeline early")
             break
 
         batch = item_ids[batch_start : batch_start + _BATCH_SIZE]
@@ -219,6 +222,7 @@ def process_items(
     item_ids: list[int],
     on_progress: Callable[[ProcessingResult], None] | None = None,
     timeout_per_item: float = 10.0,
+    stop_event: threading.Event | None = None,
 ) -> list[ProcessingResult]:
     """
     Process a list of items concurrently and return the results.
@@ -237,6 +241,10 @@ def process_items(
         per-item status.
     timeout_per_item : float
         Maximum seconds to wait for a single item.  Defaults to 10.0.
+    stop_event : threading.Event or None
+        Optional stop request, checked between batches of items: once it is set
+        the pipeline finishes the current batch and returns what it completed.
+        A CLI command passes ``common.shutdown.shutdown_requested``.
 
     Returns
     -------
@@ -256,7 +264,7 @@ def process_items(
     )
 
     try:
-        results = asyncio.run(_run_pipeline(item_ids, on_progress, timeout_per_item))
+        results = asyncio.run(_run_pipeline(item_ids, on_progress, timeout_per_item, stop_event))
     except KeyboardInterrupt:
         # asyncio.run() cancels the main task on KeyboardInterrupt, but we
         # want to return whatever was completed rather than raising to the CLI.

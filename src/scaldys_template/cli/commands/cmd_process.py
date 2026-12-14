@@ -42,6 +42,7 @@ from rich.progress import (
 from rich.table import Table
 
 from scaldys_template.__about__ import APP_NAME, PACKAGE_NAME, VERSION
+from scaldys_template.common.shutdown import shutdown_requested
 from scaldys_template.core.async_processor import ProcessingResult, process_items
 from scaldys_template.core.database import DatabaseConfig, DatabaseConnection, transaction
 
@@ -167,6 +168,7 @@ def process(
                     item_ids,
                     on_progress=_on_progress,
                     timeout_per_item=timeout,
+                    stop_event=shutdown_requested,
                 )
             except KeyboardInterrupt:
                 # process_items handles KeyboardInterrupt internally and returns

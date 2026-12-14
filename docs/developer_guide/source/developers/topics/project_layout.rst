@@ -70,7 +70,8 @@ Source tree (``src/``)
         ├── common/
         │   ├── __init__.py
         │   ├── app_location.py # AppLocation, is_frozen(), get_os_app_data_path()
-        │   └── logging.py      # setup_logging(), JsonFormatter, NonErrorFilter
+        │   ├── logging.py      # setup_logging(), JsonFormatter, NonErrorFilter
+        │   └── shutdown.py     # shutdown_requested — set by the signal handlers
         └── core/
             ├── __init__.py
             ├── async_processor.py  # process_items() — async pipeline template

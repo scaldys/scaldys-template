@@ -60,20 +60,22 @@ Batching and cooperative shutdown
 ===================================
 
 Items are processed in batches of ``_BATCH_SIZE`` (default 20).  Between
-batches, the pipeline checks ``_shutdown_event``:
+batches, the pipeline checks the ``stop_event`` its caller passed in (the
+``process`` command passes ``common.shutdown.shutdown_requested``, which the
+signal handlers set):
 
 .. code-block:: python
 
     for batch_start in range(0, len(item_ids), _BATCH_SIZE):
-        if _shutdown_event.is_set():
-            logger.info("Shutdown event detected — stopping pipeline early")
+        if stop_event is not None and stop_event.is_set():
+            logger.info("Stop requested — stopping pipeline early")
             break
         batch = item_ids[batch_start : batch_start + _BATCH_SIZE]
         ...
 
 **Why batches instead of checking per-item?**
 
-If ``_shutdown_event`` were checked after every single item, the loop overhead
+If the stop event were checked after every single item, the loop overhead
 would be significant for large inputs.  The batch granularity gives a
 reasonable bound on shutdown latency (at most one full batch duration) while
 keeping the inner loop tight.

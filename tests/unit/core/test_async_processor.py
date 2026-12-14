@@ -15,6 +15,8 @@ Patterns demonstrated
 from __future__ import annotations
 
 import asyncio
+import threading
+from pathlib import Path
 
 import pytest
 
@@ -162,3 +164,46 @@ class TestRunPipelineAsync:
             timeout_per_item=5.0,
         )
         assert sorted(seen) == [1, 2, 3]
+
+    async def test_set_stop_event_processes_nothing(self, monkeypatch: pytest.MonkeyPatch):
+        from scaldys_template.core.async_processor import _run_pipeline
+
+        async def _stub(item_id: int, timeout_per_item: float) -> ProcessingResult:
+            return ProcessingResult(item_id=item_id, value=1.0, elapsed_ms=0.0)
+
+        monkeypatch.setattr(_mod, "_process_item", _stub)
+        stop = threading.Event()
+        stop.set()
+        results = await _run_pipeline([1, 2, 3], None, 5.0, stop_event=stop)
+        assert results == []
+
+    async def test_stop_event_set_during_a_batch_stops_after_that_batch(
+        self, monkeypatch: pytest.MonkeyPatch
+    ):
+        """The current batch completes; no further batch starts."""
+        from scaldys_template.core.async_processor import _run_pipeline
+
+        stop = threading.Event()
+
+        async def _stub(item_id: int, timeout_per_item: float) -> ProcessingResult:
+            stop.set()
+            return ProcessingResult(item_id=item_id, value=1.0, elapsed_ms=0.0)
+
+        monkeypatch.setattr(_mod, "_process_item", _stub)
+        monkeypatch.setattr(_mod, "_BATCH_SIZE", 2)
+        results = await _run_pipeline([1, 2, 3, 4, 5], None, 5.0, stop_event=stop)
+        assert [r.item_id for r in results] == [1, 2]
+
+
+class TestShutdownWiring:
+    """The process command passes the process-wide shutdown event to the pipeline."""
+
+    def test_core_does_not_import_the_entry_point(self):
+        source = Path(_mod.__file__).read_text(encoding="utf-8")
+        assert "__main__" not in source.replace('if __name__ == "__main__"', "")
+
+    def test_signal_handler_and_command_share_one_event(self):
+        from scaldys_template.cli.commands import cmd_process
+        from scaldys_template.common import shutdown
+
+        assert cmd_process.shutdown_requested is shutdown.shutdown_requested
