@@ -12,16 +12,17 @@ Its responsibilities are strictly lifecycle concerns that must be in place
 *before* the CLI argument parser runs and *before* any subcommand executes:
 
   1. multiprocessing.freeze_support()   — mandatory first line for PyInstaller + multiprocessing
-  2. _pre_init_logging()               — CRITICAL-only stderr fallback so startup errors are visible
-  3. _setup_crash_hook()               — clean handling of unhandled exceptions (log + exit 1)
-  4. _setup_signal_handlers()          — SIGINT/SIGTERM → stop request or clean exit
-  5. _validate_environment()           — fail fast if the runtime environment is unsuitable
-  6. app()                             — hand off to the Typer CLI
+  2. _configure_standard_streams()     — replace, not fail on, characters stdout cannot encode
+  3. _pre_init_logging()               — CRITICAL-only stderr fallback so startup errors are visible
+  4. _setup_crash_hook()               — clean handling of unhandled exceptions (log + exit 1)
+  5. _setup_signal_handlers()          — SIGINT/SIGTERM → stop request or clean exit
+  6. _validate_environment()           — fail fast if the runtime environment is unsuitable
+  7. app()                             — hand off to the Typer CLI
 
 Logging is intentionally NOT fully configured here.  Full logging (log file,
 log level, JSON formatter) is set up in the Typer app callback in cli.py, once
 the user's --log / --verbose flags are known.  The pre-init fallback installed
-here only ensures that any crash *during* startup (steps 1-5) is visible.
+here only ensures that any crash *during* startup (steps 1-6) is visible.
 
 Long-running work honours a stop request through an event passed to it as a
 parameter.  A command wraps the work in `cooperative_shutdown()` from
@@ -62,6 +63,27 @@ logger = logging.getLogger(PACKAGE_NAME)
 # ---------------------------------------------------------------------------
 # Lifecycle helpers
 # ---------------------------------------------------------------------------
+
+
+def _configure_standard_streams() -> None:
+    """
+    Make a standard stream with strict error handling replace what it cannot encode.
+
+    On Windows, redirected stdout (a pipe or a file) is encoded with the ANSI code page, such
+    as cp1252, with strict error handling: printing a character it lacks (``→``, or a file
+    name in another script) raised ``UnicodeEncodeError`` and ended the command. The encoding
+    is kept, so a reader expecting it still decodes the output; only unencodable characters
+    become ``?``. On Windows a console window is not affected: Python writes to it in Unicode.
+
+    Streams with another error handler are left alone: stderr uses ``backslashreplace``, and
+    stdout uses ``surrogateescape`` under a POSIX or UTF-8 locale; both keep more information
+    than ``?``. So are streams that cannot be reconfigured (``None`` in a windowed executable,
+    or replaced by a test runner).
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None and getattr(stream, "errors", None) == "strict":
+            reconfigure(errors="replace")
 
 
 def _pre_init_logging() -> None:
@@ -197,18 +219,20 @@ def main() -> None:
 
     Execution order matters:
       1. freeze_support must be the very first call (multiprocessing + PyInstaller).
-      2. Pre-init logging before anything that might raise an exception.
-      3. Crash hook before any user code runs.
-      4. Signal handlers before threads or subprocesses are spawned.
-      5. Environment validation before the CLI parses arguments.
-      6. app() — the Typer CLI takes over from here.
+      2. Standard streams before anything writes to them (start-up errors included).
+      3. Pre-init logging before anything that might raise an exception.
+      4. Crash hook before any user code runs.
+      5. Signal handlers before threads or subprocesses are spawned.
+      6. Environment validation before the CLI parses arguments.
+      7. app() — the Typer CLI takes over from here.
     """
     multiprocessing.freeze_support()  # (1) must be first for frozen multiprocessing
-    _pre_init_logging()  # (2) CRITICAL-only fallback
-    _setup_crash_hook()  # (3) clean exit on unhandled exceptions
-    _setup_signal_handlers()  # (4) graceful shutdown on SIGINT/SIGTERM
-    _validate_environment()  # (5) fail fast on bad environment
-    app()  # (6) Typer CLI — calls setup_logging via app callback
+    _configure_standard_streams()  # (2) no UnicodeEncodeError on redirected output
+    _pre_init_logging()  # (3) CRITICAL-only fallback
+    _setup_crash_hook()  # (4) clean exit on unhandled exceptions
+    _setup_signal_handlers()  # (5) graceful shutdown on SIGINT/SIGTERM
+    _validate_environment()  # (6) fail fast on bad environment
+    app()  # (7) Typer CLI — calls setup_logging via app callback
 
 
 if __name__ == "__main__":

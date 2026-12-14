@@ -85,6 +85,8 @@ flowchart TD
 ([ADR 0003](../adr/0003-start-every-run-through-one-entry-point.md)):
 
 1. `multiprocessing.freeze_support()`, first, for the frozen executable.
+1. A strict standard stream replaces characters its encoding lacks instead of raising
+   `UnicodeEncodeError` (redirected stdout on Windows uses the ANSI code page, strictly).
 1. A CRITICAL-only stderr logging fallback, so errors during start-up are visible.
 1. The crash hook (`sys.excepthook`): log and exit with code 1.
 1. Signal handlers for SIGINT and SIGTERM.
@@ -156,5 +158,3 @@ Analyzer computes in a worker thread and passes results to the Tk main thread th
   ttkbootstrap, which ships no types.
 - The Rich progress display of `process` is not yet disabled when the output is not a
   terminal or `NO_COLOR` is set.
-- `analyze` prints characters (such as `→`) that a Windows console with the cp1252 code page
-  cannot encode when the output is redirected.

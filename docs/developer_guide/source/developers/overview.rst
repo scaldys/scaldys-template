@@ -22,8 +22,9 @@ The template is organised around six concerns that every serious CLI
 application needs to address:
 
 **1. Lifecycle management** (``src/scaldys_template/__main__.py``)
-    A numbered startup sequence — freeze support, pre-init logging, crash hook,
-    signal handlers, environment validation — that runs *before*
+    A numbered startup sequence — freeze support, standard-stream error
+    handling, pre-init logging, crash hook, signal handlers, environment
+    validation — that runs *before*
     the CLI argument parser touches ``sys.argv``.  The ordering is intentional
     and documented in the module docstring.
 

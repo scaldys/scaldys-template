@@ -74,6 +74,11 @@
 
 **Fixed**
 
+  - On Windows, ``analyze`` crashed with ``UnicodeEncodeError`` when its
+    output was redirected to a file or pipe: Python encodes redirected output
+    with the ANSI code page (such as cp1252), which has no ``→``.  Every
+    command now writes ``?`` for a character the redirected output's encoding
+    lacks, instead of failing.
   - The GUI's ``Application.user_data_dir`` came from ``platformdirs``
     directly: a different directory than the application's data directory
     (on Windows ``%LOCALAPPDATA%\Scaldys-Template\Scaldys-Template``

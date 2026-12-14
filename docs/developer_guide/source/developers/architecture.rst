@@ -85,11 +85,12 @@ The numbered sequence in ``main()`` is intentional and must not be reordered:
 
     def main() -> None:
         multiprocessing.freeze_support()   # (1) must be first for frozen multiprocessing
-        _pre_init_logging()                # (2) CRITICAL-only stderr fallback
-        _setup_crash_hook()                # (3) clean exit on unhandled exceptions
-        _setup_signal_handlers()           # (4) graceful shutdown on SIGINT/SIGTERM
-        _validate_environment()            # (5) fail fast on bad environment
-        app()                              # (6) Typer CLI — calls setup_logging via callback
+        _configure_standard_streams()      # (2) no UnicodeEncodeError on redirected output
+        _pre_init_logging()                # (3) CRITICAL-only stderr fallback
+        _setup_crash_hook()                # (4) clean exit on unhandled exceptions
+        _setup_signal_handlers()           # (5) graceful shutdown on SIGINT/SIGTERM
+        _validate_environment()            # (6) fail fast on bad environment
+        app()                              # (7) Typer CLI — calls setup_logging via callback
 
 **Why the ordering matters:**
 
@@ -97,17 +98,26 @@ The numbered sequence in ``main()`` is intentional and must not be reordered:
    executable spawns child processes (multiprocessing), the child re-runs
    ``main()`` and ``freeze_support()`` intercepts it before any side effects.
 
-2. Pre-init logging installs a CRITICAL-only ``basicConfig`` fallback so any
-   exception raised in steps 3–5 is visible on stderr instead of being silently
+2. A standard stream with strict error handling is set to replace characters
+   its encoding cannot represent, before anything writes to it.  On Windows,
+   stdout redirected to a pipe or file is encoded with the ANSI code page (such
+   as cp1252) and is strict; printing ``→`` there raised
+   ``UnicodeEncodeError``.  The encoding itself is kept, so a reader expecting
+   it still decodes the output; a missing character becomes ``?``.  Streams
+   with a more informative handler (stderr's ``backslashreplace``, POSIX
+   ``surrogateescape``) and a Windows console window are not affected.
+
+3. Pre-init logging installs a CRITICAL-only ``basicConfig`` fallback so any
+   exception raised in steps 4–6 is visible on stderr instead of being silently
    swallowed.
 
-3. The crash hook replaces ``sys.excepthook``.  If this is installed after
+4. The crash hook replaces ``sys.excepthook``.  If this is installed after
    threads are started, a crash on another thread could bypass it.
 
-4. Signal handlers must be registered from the main thread before any other
+5. Signal handlers must be registered from the main thread before any other
    threads are created.
 
-5. Environment validation is a fast-fail guard; it runs before Typer/Click
+6. Environment validation is a fast-fail guard; it runs before Typer/Click
    start parsing, so the error message is clean rather than a Typer usage
    error.
 
