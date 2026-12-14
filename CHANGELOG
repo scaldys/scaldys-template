@@ -43,6 +43,8 @@
     ``__about__`` and ``__main__`` in strict mode (``strict`` list in
     ``pyproject.toml``); ``tk`` stays in basic mode for now.  ``typings/``
     holds a stub for ``art``, which ships no types.
+  - ruff checks docstrings (``D`` rules, NumPy convention); tests may omit
+    docstrings, but those they have follow the same format.
 
 **Removed**
 

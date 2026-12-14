@@ -82,9 +82,8 @@ def pytest_runtest_setup(item: pytest.Item) -> None:
 
 @pytest.fixture
 def isolated_app_location(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[int, Path]:
-    """
-    Redirect all AppLocation paths to temporary directories for the duration
-    of one test.
+    r"""
+    Redirect all AppLocation paths to temporary directories for one test.
 
     WHY this fixture exists
     -----------------------

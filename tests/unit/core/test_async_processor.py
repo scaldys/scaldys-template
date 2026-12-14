@@ -84,8 +84,7 @@ class TestProcessItems:
         assert results[0].value == 10.0
 
     def test_exception_in_item_produces_failure_result(self, monkeypatch: pytest.MonkeyPatch):
-        """An exception raised by _process_item must become a failed result,
-        not an unhandled exception from process_items()."""
+        """An exception in _process_item becomes a failed result, not an unhandled error."""
 
         async def _always_fails(item_id: int, timeout_per_item: float) -> ProcessingResult:
             raise RuntimeError("stub error")

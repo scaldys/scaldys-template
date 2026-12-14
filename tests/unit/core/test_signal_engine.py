@@ -16,7 +16,7 @@ pytestmark = pytest.mark.unit
 
 
 def _params(**kwargs: Any) -> SignalParameters:
-    """Helper: create parameters with sane defaults overridden by *kwargs*."""
+    """Create parameters with sane defaults overridden by *kwargs*."""
     defaults: dict[str, Any] = {
         "frequency": 100.0,
         "sampling_rate": 8000.0,

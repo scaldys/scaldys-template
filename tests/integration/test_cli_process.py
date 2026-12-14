@@ -54,10 +54,13 @@ class TestCliProcessIntegration:
         assert "Succeeded" in result.output
 
     def test_very_short_timeout_forces_all_failures(self, isolated_app_location, mocker):
-        """Force all items to fail by patching _process_item to sleep far
-        beyond the timeout.  We use mocker even in integration context here
+        """
+        Force all items to fail by patching _process_item to sleep past the timeout.
+
+        We use mocker even in integration context here
         because the 'async sleep > timeout' outcome cannot be guaranteed
-        reliably on all hardware with real asyncio timers."""
+        reliably on all hardware with real asyncio timers.
+        """
         import asyncio
 
         import scaldys_template.core.async_processor as _mod

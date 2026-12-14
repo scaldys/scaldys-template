@@ -47,6 +47,7 @@ class TestApplicationState:
     def test_sidebar_and_view_switching(self, app: Application) -> None:
         """
         Verify the sidebar state, button selection logic, and view switching.
+
         Consolidated into a single test to avoid global state issues with multiple
         Tkinter/ttkbootstrap windows in the same process.
         """

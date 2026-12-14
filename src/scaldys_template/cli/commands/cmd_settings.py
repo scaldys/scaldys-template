@@ -56,7 +56,6 @@ def log(level: ARG_TYPE_LOG_LEVEL) -> None:
     This function allows the user to set the desired log level for the application. The new logging
     level is saved to the application's settings and remains active across sessions.
     """
-
     settings = AppSettings()
     try:
         settings.log_level = level

@@ -42,9 +42,7 @@ class TestNavigationView:
             app.destroy()
 
     def test_navigation_logic(self, app: Application) -> None:
-        """
-        Consolidated test for NavigationFrame and NavigationPanel to avoid Tcl issues.
-        """
+        """Consolidated test for NavigationFrame and NavigationPanel to avoid Tcl issues."""
         # 1. Verify NavigationPanel initialization (internal to NavigationFrame)
         nav_frame = app.navigation_frame
         panel = nav_frame.panel

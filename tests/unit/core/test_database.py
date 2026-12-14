@@ -203,8 +203,9 @@ class TestConnectionPool:
 
     def test_pool_limits_concurrent_connections(self, config: DatabaseConfig):
         """
-        With max_connections=1, a second concurrent acquire must block until
-        the first is released.  We verify this with threading.
+        With max_connections=1, a second acquire blocks until the first is released.
+
+        We verify this with threading.
 
         Pattern: start a thread that holds the only connection for 0.1 s.
         The main thread tries to acquire with a short timeout.  It should

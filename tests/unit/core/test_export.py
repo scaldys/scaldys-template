@@ -24,7 +24,7 @@ pytestmark = pytest.mark.unit
 
 @pytest.fixture
 def config_file(tmp_path: Path) -> Path:
-    """A minimal stub config file."""
+    """Return a minimal stub config file."""
     p = tmp_path / "config.yml"
     p.write_text("version: 1\n", encoding="utf-8")
     return p
@@ -32,7 +32,7 @@ def config_file(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def output_dir(tmp_path: Path) -> Path:
-    """A non-existing output directory inside tmp_path."""
+    """Return a non-existing output directory inside tmp_path."""
     return tmp_path / "output"
 
 
@@ -75,8 +75,8 @@ class TestExportData:
     def test_os_error_is_logged_and_reraised(
         self, config_file: Path, output_dir: Path, caplog: pytest.LogCaptureFixture
     ):
-        """When the file cannot be written, OSError must be logged at ERROR
-        level and then re-raised so the caller knows the operation failed.
+        """
+        An OSError while writing is logged at ERROR level and re-raised.
 
         Trigger: create a *directory* named data.json inside the output dir.
         When export_data tries to open("data.json", "w"), the OS raises

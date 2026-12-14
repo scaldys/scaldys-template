@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 def export_data(config_file_path: Path, output_dir_path: Path, num_values: int) -> None:
     """
-    Exports generated data to a JSON file.
+    Export generated data to a JSON file.
 
     Parameters
     ----------
@@ -31,7 +31,6 @@ def export_data(config_file_path: Path, output_dir_path: Path, num_values: int) 
 
 
     """
-
     # implement data export logic here
     file_name = "data.json"
 

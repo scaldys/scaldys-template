@@ -54,7 +54,6 @@ def setup_logging(level: str | None = "info", verbose: bool = False) -> None:
         If there are issues creating log directories or configuring handlers.
 
     """
-
     if not level:
         level = "info"
 
@@ -288,9 +287,7 @@ class WindowsSafeRotatingFileHandler(RotatingFileHandler):
 
 
 class NonErrorFilter(logging.Filter):
-    """
-    A logging filter that passes only DEBUG and INFO records, suppressing WARNING and above.
-    """
+    """A logging filter that passes only DEBUG and INFO records, suppressing WARNING and above."""
 
     @override
     def filter(self, record: logging.LogRecord) -> bool | logging.LogRecord:

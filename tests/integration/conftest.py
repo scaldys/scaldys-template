@@ -21,7 +21,7 @@ from typer.testing import CliRunner
 @pytest.fixture(scope="module")
 def cli_runner() -> CliRunner:
     """
-    A CliRunner with separated stdout/stderr streams.
+    Return a CliRunner with separated stdout/stderr streams.
 
     Using mix_stderr=False lets integration tests independently assert on
     normal output (result.output) and error output (result.stderr — accessible

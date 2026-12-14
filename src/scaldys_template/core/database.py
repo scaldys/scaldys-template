@@ -169,6 +169,7 @@ class DatabaseConnection:
     # ------------------------------------------------------------------
 
     def __enter__(self) -> Self:
+        """Connect, and return this connection."""
         self.connect()
         return self
 
@@ -178,6 +179,7 @@ class DatabaseConnection:
         exc_val: BaseException | None,
         exc_tb: object,
     ) -> bool:
+        """Disconnect; exceptions raised in the ``with`` block propagate."""
         self.disconnect()
         return False  # do not suppress exceptions
 

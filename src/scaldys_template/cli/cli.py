@@ -88,12 +88,12 @@ def main(
     verbose: ARG_TYPE_VERBOSE = False,
 ) -> None:
     """
-    A CLI to run Scaldys commands.
+    Run Scaldys-Template commands.
 
     Global options (--log, --verbose) must appear before the subcommand name:
 
-        scaldys --log debug export config.yml
-        scaldys --verbose process --num-tasks 10
+        scaldys-template --log debug export config.yml
+        scaldys-template --verbose process --num-tasks 10
     """
     # --version is eager and handled by version_callback above; no further
     # action is needed when it fires.

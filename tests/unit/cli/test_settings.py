@@ -75,8 +75,7 @@ class TestAppSettingsLogLevel:
 
 class TestAppSettingsPersistence:
     def test_save_and_reload_preserves_log_level(self, isolated_app_location):
-        """Setting a level, saving, then constructing a new AppSettings must
-        return the same level."""
+        """A level that was set and saved is read back by a new AppSettings."""
         s1 = AppSettings()
         s1.log_level = "warning"
         s1.save()
@@ -106,8 +105,7 @@ class TestAppSettingsResilience:
     def test_corrupted_settings_falls_back_to_defaults(
         self, isolated_app_location, caplog: pytest.LogCaptureFixture
     ):
-        """An INI file with an invalid log_level should log a warning and
-        fall back to default (log_level = None)."""
+        """An invalid log_level in the INI file logs a warning and falls back to None."""
         data_dir = isolated_app_location[2]
         ini_path = data_dir / AppSettings.SETTINGS_FILE_NAME
 

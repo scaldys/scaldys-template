@@ -25,9 +25,7 @@ FROZEN_APP_PATH = Path(sys.argv[0]).parent
 
 
 class AppLocation:
-    """
-    AppLocation is a static class which retrieves a directory based on the directory type.
-    """
+    """AppLocation is a static class which retrieves a directory based on the directory type."""
 
     AppDir = 1
     AppDataDir = 2

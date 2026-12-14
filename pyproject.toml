@@ -93,8 +93,17 @@ line-length = 100
 target-version = "py313"
 extend-exclude = [".uv-cache", "artifacts"]
 
+[tool.ruff.lint]
+# D: docstrings in NumPy style (see AGENTS.md).
+extend-select = ["D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F403"]
+# Test names describe the test; docstrings are optional there, their format is not.
+"tests/**" = ["D1"]
 
 [tool.pyright]
 exclude = [".venv", "build", "dist", ".uv-cache", "artifacts"]

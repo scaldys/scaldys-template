@@ -77,7 +77,7 @@ class MenuBar(tb.Frame):
     # ------------------------------------------------------------------
 
     def _build_windows_menubar(self) -> None:
-        """Custom frame-based menubar for Windows (inherits theme colours)."""
+        """Build the frame-based menubar used on Windows (it follows the theme colours)."""
         menubar = tb.Frame(self, style=Styles.MENUBAR_FRAME)
         menubar.pack(fill="x", side="top", expand=True)
 
@@ -132,7 +132,7 @@ class MenuBar(tb.Frame):
         help_btn["menu"] = help_menu
 
     def _build_standard_menubar(self) -> None:
-        """Standard ``tk.Menu`` for macOS / Linux."""
+        """Build the standard ``tk.Menu`` menubar used on macOS and Linux."""
         menubar = tk.Menu(self.master)
 
         file_menu = tk.Menu(menubar, tearoff=0)

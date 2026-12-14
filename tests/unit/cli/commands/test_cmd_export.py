@@ -32,7 +32,7 @@ runner = CliRunner()
 
 
 def invoke(*args: str, isolated=True, isolated_app_location=None) -> object:
-    """Helper: invoke the CLI with the given args."""
+    """Invoke the CLI with the given args."""
     return runner.invoke(app, list(args))
 
 
@@ -60,8 +60,7 @@ class TestExportCommand:
     def test_export_does_not_overwrite_existing_output_by_default(
         self, isolated_app_location, mocker, tmp_path
     ):
-        """Without --force, export should log an error and NOT call export_data
-        when the output directory already exists."""
+        """Without --force, an existing output directory is an error and nothing is exported."""
         mock_export = mocker.patch("scaldys_template.cli.commands.cmd_export.export_data")
         config = tmp_path / "config.yml"
         config.write_text("v: 1\n", encoding="utf-8")
