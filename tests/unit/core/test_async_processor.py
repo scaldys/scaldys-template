@@ -194,14 +194,8 @@ class TestRunPipelineAsync:
 
 
 class TestShutdownWiring:
-    """The process command passes the process-wide shutdown event to the pipeline."""
+    """The pipeline gets its stop event as a parameter, never from the entry point."""
 
     def test_core_does_not_import_the_entry_point(self):
         source = Path(_mod.__file__).read_text(encoding="utf-8")
         assert "__main__" not in source.replace('if __name__ == "__main__"', "")
-
-    def test_signal_handler_and_command_share_one_event(self):
-        from scaldys_template.cli.commands import cmd_process
-        from scaldys_template.common import shutdown
-
-        assert cmd_process.shutdown_requested is shutdown.shutdown_requested

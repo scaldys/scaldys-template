@@ -1,6 +1,6 @@
 # Architecture
 
-- Status: Partially implemented (R3 and R7 have known gaps, see Risks)
+- Status: Partially implemented (R7 has a known gap, see Risks)
 - Last reviewed: 2026-12-14
 
 This document states what the application must provide and why it is built the way it is.
@@ -37,7 +37,8 @@ Non-goals: a plugin system, a server or web interface, multi-user data.
 - **R2 — Start-up before the CLI.** Crash handling and signal handling are in place, and the
   environment is validated, before any command line is parsed.
 - **R3 — Clean shutdown.** SIGINT or SIGTERM lets long-running work stop at a safe point
-  (between batches), not in the middle of an item. Not met yet: see Risks.
+  (between batches), not in the middle of an item; a second signal aborts. Commands without
+  such a point end on the first signal.
 - **R4 — Layered packages.** Domain logic does not depend on a user interface, so the CLI and
   the GUI can share it and it can be tested on its own (dependency rules below).
 - **R5 — Settings.** User settings persist between runs in a file in the application data
@@ -94,8 +95,11 @@ flowchart TD
 The signal handlers set `common.shutdown.shutdown_requested`, a `threading.Event`. Commands
 pass it to long-running work as a parameter (`process_items(..., stop_event=...)`); the
 domain code never reads it from a global
-([ADR 0004](../adr/0004-pass-the-shutdown-event-as-a-parameter.md)). The handlers then raise
-`KeyboardInterrupt` at once, so today a real signal interrupts the running batch (see Risks).
+([ADR 0004](../adr/0004-pass-the-shutdown-event-as-a-parameter.md)). The handler is
+`common.shutdown.handle_signal`. Inside a `cooperative_shutdown()` block, which the command
+opens around the work, the first signal only sets the event; a second one, or any signal
+outside such a block, raises `KeyboardInterrupt`
+([ADR 0009](../adr/0009-stop-on-the-first-signal-abort-on-the-second.md)).
 
 ### Settings
 
@@ -122,7 +126,7 @@ Analyzer computes in a worker thread and passes results to the Tk main thread th
   `analyze` command share them.
 - Async pipeline (`async_processor`): a synchronous `process_items()` that runs
   `asyncio.run()` over batches with a per-item timeout and checks the stop event between
-  batches. On `KeyboardInterrupt` it returns no results.
+  batches. On `KeyboardInterrupt` (a second Ctrl+C) it returns no results.
 - Database scaffold (`database`): connection, pool and transaction stubs to replace with a
   real driver.
 
@@ -141,14 +145,11 @@ Analyzer computes in a worker thread and passes results to the Tk main thread th
 - [0007](../adr/0007-run-the-gui-in-a-detached-process.md) Run the GUI in a detached process.
 - [0008](../adr/0008-store-settings-in-an-ini-file-validated-by-pydantic.md) Store settings
   in an INI file validated by pydantic.
+- [0009](../adr/0009-stop-on-the-first-signal-abort-on-the-second.md) Stop on the first
+  signal, abort on the second.
 
 ## Risks and open questions
 
-- **R3 is not met.** The signal handlers set the stop event and then raise
-  `KeyboardInterrupt` immediately. `asyncio.run()` cancels the running batch, and
-  `process_items()` returns an empty list, so completed items are discarded too; the
-  between-batch check runs only when the event is set without a signal (tests). A fix: the
-  first signal only sets the event, a second one interrupts.
 - **R7 has one exception.** `tk/app.py` computes `platformdirs.user_data_dir(APP_NAME)`
   itself, for an attribute (`Application.user_data_dir`) that nothing in the application uses.
 - The dependency rules are enforced by review and by two import tests (the CLI does not load

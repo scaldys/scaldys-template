@@ -74,6 +74,14 @@
 
 **Fixed**
 
+  - Ctrl+C during ``process`` discarded every result: the signal handler
+    raised ``KeyboardInterrupt`` right after setting the stop event, so the
+    running batch was cancelled before the pipeline could stop between
+    batches.  Now the first Ctrl+C lets the running batch finish and keeps
+    the results; a second one aborts.  ``process`` reports "Stopped on
+    request after N of M items" and exits with code 130.  Commands without a
+    stop point still end on the first Ctrl+C.  Use ``common.shutdown.cooperative_shutdown()``
+    for new long-running work.
   - Loading the settings no longer writes: ``AppSettings`` used to create
     the settings directory and file on every first load, even for commands
     that only read them.  Only ``settings log`` (``save()``) writes now; it

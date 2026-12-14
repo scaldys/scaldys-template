@@ -567,9 +567,9 @@ the visibility of the write is not guaranteed without synchronisation.
 A daemon thread does not prevent the Python interpreter from exiting.  If the
 user closes the window while a computation is running, the thread is killed
 automatically.  For a millisecond computation this is acceptable; for a
-long-running job, you would also pass ``common.shutdown.shutdown_requested``
-to the worker as a stop event, to
-allow graceful cancellation.
+long-running job, you would also pass the worker a stop event of its own, set
+when the window closes, to allow graceful cancellation.  (``common.shutdown``
+is for CLI commands: the GUI process does not install its signal handler.)
 
 
 ``SignalParametersFrame`` — widget-to-model bridge

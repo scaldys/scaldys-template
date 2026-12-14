@@ -60,9 +60,10 @@ Batching and cooperative shutdown
 ===================================
 
 Items are processed in batches of ``_BATCH_SIZE`` (default 20).  Between
-batches, the pipeline checks the ``stop_event`` its caller passed in (the
-``process`` command passes ``common.shutdown.shutdown_requested``, which the
-signal handlers set):
+batches, the pipeline checks the ``stop_event`` its caller passed in.  The
+``process`` command runs the pipeline inside ``common.shutdown.cooperative_shutdown()``
+and passes the event it yields, so the first Ctrl+C lets the running batch
+finish and keeps its results:
 
 .. code-block:: python
 
@@ -144,9 +145,13 @@ Sync wrapper boundary
 and tears the loop down.  The calling command function is entirely synchronous;
 it does not need to know that async code runs inside.
 
-The ``KeyboardInterrupt`` catch at this boundary prevents
+The ``KeyboardInterrupt`` catch at this boundary handles a second Ctrl+C,
+which aborts the running batch: ``process_items()`` then returns an empty list.
+The ``process`` command keeps the items its progress callback already
+reported, prints "Stopped on request after N of M items" and exits with code
+130, as after a first Ctrl+C.  It also prevents
 "Task was destroyed but it is pending!" warnings that would otherwise appear
-when the user presses Ctrl+C while items are in flight.  ``asyncio.run()``
+when items are in flight.  ``asyncio.run()``
 cancels the main task on ``KeyboardInterrupt``, but pending tasks in sub-gather
 calls may still emit warnings; the try/except suppresses those from reaching
 the user.

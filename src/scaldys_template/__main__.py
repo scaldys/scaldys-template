@@ -14,7 +14,7 @@ Its responsibilities are strictly lifecycle concerns that must be in place
   1. multiprocessing.freeze_support()   — mandatory first line for PyInstaller + multiprocessing
   2. _pre_init_logging()               — CRITICAL-only stderr fallback so startup errors are visible
   3. _setup_crash_hook()               — clean handling of unhandled exceptions (log + exit 1)
-  4. _setup_signal_handlers()          — SIGINT/SIGTERM → set shutdown_requested + clean exit
+  4. _setup_signal_handlers()          — SIGINT/SIGTERM → stop request or clean exit
   5. _validate_environment()           — fail fast if the runtime environment is unsuitable
   6. app()                             — hand off to the Typer CLI
 
@@ -24,10 +24,11 @@ the user's --log / --verbose flags are known.  The pre-init fallback installed
 here only ensures that any crash *during* startup (steps 1-5) is visible.
 
 Long-running work honours a stop request through an event passed to it as a
-parameter.  The event the signal handlers set is
-`scaldys_template.common.shutdown.shutdown_requested`; a command passes it on:
+parameter.  A command wraps the work in `cooperative_shutdown()` from
+`scaldys_template.common.shutdown`; inside it, the first Ctrl+C only sets the event:
 
-    results = process_items(item_ids, stop_event=shutdown_requested)
+    with cooperative_shutdown() as stop_event:
+        results = process_items(item_ids, stop_event=stop_event)
 
 Never import this module from elsewhere: under `python -m scaldys_template` it
 runs as `__main__`, and importing `scaldys_template.__main__` would load a second
@@ -45,7 +46,7 @@ import types
 
 from scaldys_template.__about__ import APP_NAME, PACKAGE_NAME, VERSION
 from scaldys_template.cli.cli import app
-from scaldys_template.common.shutdown import shutdown_requested
+from scaldys_template.common.shutdown import handle_signal
 
 __all__: list[str] = []
 
@@ -118,12 +119,12 @@ def _setup_crash_hook() -> None:
 
 def _setup_signal_handlers() -> None:
     """
-    Install SIGINT and SIGTERM handlers for graceful shutdown.
+    Install :func:`~scaldys_template.common.shutdown.handle_signal` for SIGINT and SIGTERM.
 
-    Both signals set ``common.shutdown.shutdown_requested`` so that cooperative
-    long-running loops can detect the stop request and finish cleanly before
-    the process exits.  After setting the event the handler re-raises
-    KeyboardInterrupt, which Typer/Click catches and turns into a clean exit.
+    Inside cooperative work (``common.shutdown.cooperative_shutdown``) the first signal only
+    sets ``shutdown_requested``, so the work stops at its next safe point; otherwise, and on a
+    second signal, the handler raises KeyboardInterrupt, which Typer/Click turns into a clean
+    exit.
 
     Note: signal handlers can only be installed from the main thread.  This
     function is therefore called at the very top of main() before any threads
@@ -133,15 +134,10 @@ def _setup_signal_handlers() -> None:
     but installing a SIGTERM handler is harmless and useful when the process is
     managed by a service manager (e.g. NSSM, systemd via WSL).
     """
-
-    def _handler(signum: int, frame: types.FrameType | None) -> None:
-        shutdown_requested.set()
-        raise KeyboardInterrupt
-
-    signal.signal(signal.SIGINT, _handler)
+    signal.signal(signal.SIGINT, handle_signal)
     # SIGTERM is not available on Windows in all contexts; guard defensively.
     if hasattr(signal, "SIGTERM"):
-        signal.signal(signal.SIGTERM, _handler)
+        signal.signal(signal.SIGTERM, handle_signal)
 
 
 def _validate_environment() -> None:

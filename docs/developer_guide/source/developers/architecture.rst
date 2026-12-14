@@ -45,7 +45,7 @@ The module layout mirrors this split:
         ├── common/
         │   ├── app_location.py     # AppLocation — cross-platform directory resolution
         │   ├── logging.py          # setup_logging(), JsonFormatter, NonErrorFilter
-        │   └── shutdown.py         # shutdown_requested — set by the signal handlers
+        │   └── shutdown.py         # signal handler, shutdown_requested, cooperative_shutdown()
         ├── core/
         │   ├── async_processor.py  # process_items() — async pipeline template
         │   ├── database.py         # DatabaseConnection, ConnectionPool, transaction()
@@ -115,19 +115,28 @@ The numbered sequence in ``main()`` is intentional and must not be reordered:
 Shutdown event
 --------------
 
-When SIGINT or SIGTERM arrives, the signal handler in ``__main__.py`` sets
-``common.shutdown.shutdown_requested`` (a ``threading.Event``) and raises
-``KeyboardInterrupt``; the event gives async or threaded code a chance to
-finish cleanly before the process exits.
+``__main__.py`` installs ``common.shutdown.handle_signal`` for SIGINT and
+SIGTERM.  The handler always sets ``common.shutdown.shutdown_requested`` (a
+``threading.Event``).  What happens next depends on whether cooperative work is
+running:
+
+* Inside a ``cooperative_shutdown()`` block, the first signal only sets the
+  event and writes "Stop requested" to stderr (with ``os.write``: logging from
+  a signal handler can deadlock); the work stops at its next safe point.  A
+  second signal raises ``KeyboardInterrupt`` and aborts.
+* Elsewhere, the handler raises ``KeyboardInterrupt`` at once, so a command
+  without a stop point still ends on the first Ctrl+C.
 
 Long-running code receives the event as a parameter and checks it between
-units of work; it never looks it up itself.  The command passes it on:
+units of work; it never looks it up itself.  The command opens the block and
+passes the event on:
 
 .. code-block:: python
 
-    from scaldys_template.common.shutdown import shutdown_requested
+    from scaldys_template.common.shutdown import cooperative_shutdown
 
-    results = process_items(item_ids, stop_event=shutdown_requested)
+    with cooperative_shutdown() as stop_event:
+        results = process_items(item_ids, stop_event=stop_event)
 
 So ``core/`` stays free of any dependency on the CLI or the entry point, and a
 test passes its own event.  Never import ``scaldys_template.__main__``: under

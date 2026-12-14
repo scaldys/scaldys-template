@@ -25,11 +25,13 @@ Run selectively with:
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
 
 from scaldys_template.common.app_location import AppLocation
+from scaldys_template.common.shutdown import shutdown_requested
 
 _SVG_SUPPORT_CACHE: bool | None = None
 
@@ -74,6 +76,19 @@ def pytest_runtest_setup(item: pytest.Item) -> None:
     """Skip tests marked with 'svg' if SVG support is missing."""
     if any(mark.name == "svg" for mark in item.iter_markers()) and not has_svg_support():
         pytest.skip("SVG support (tksvg or Tk 8.7+) is not available")
+
+
+# ---------------------------------------------------------------------------
+# Shutdown flag
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def clear_shutdown_flag() -> Iterator[None]:
+    """Clear the process-wide shutdown flag before and after a test that sets it."""
+    shutdown_requested.clear()
+    yield
+    shutdown_requested.clear()
 
 
 # ---------------------------------------------------------------------------

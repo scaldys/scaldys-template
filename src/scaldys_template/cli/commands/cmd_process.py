@@ -42,7 +42,7 @@ from rich.progress import (
 from rich.table import Table
 
 from scaldys_template.__about__ import APP_NAME, VERSION
-from scaldys_template.common.shutdown import shutdown_requested
+from scaldys_template.common.shutdown import cooperative_shutdown
 from scaldys_template.core.async_processor import ProcessingResult, process_items
 from scaldys_template.core.database import DatabaseConfig, DatabaseConnection, transaction
 
@@ -51,6 +51,9 @@ __all__ = ["process"]
 logger = logging.getLogger(__name__)
 console = Console()
 err_console = Console(stderr=True)
+
+# Exit code of a run stopped by SIGINT/SIGTERM: 128 + SIGINT, the shell convention.
+_EXIT_STOPPED = 130
 
 # ---------------------------------------------------------------------------
 # Command-local argument type definitions
@@ -121,6 +124,7 @@ def process(
     results: list[ProcessingResult] = []
     successes: list[ProcessingResult] = []
     failures: list[ProcessingResult] = []
+    stopped = False
 
     with DatabaseConnection(db_config) as conn:
         # Record the start of this run inside a transaction.
@@ -163,19 +167,24 @@ def process(
                 )
                 progress.advance(task_id)
 
-            try:
-                results = process_items(
-                    item_ids,
-                    on_progress=_on_progress,
-                    timeout_per_item=timeout,
-                    stop_event=shutdown_requested,
-                )
-            except KeyboardInterrupt:
-                # process_items handles KeyboardInterrupt internally and returns
-                # whatever completed, but in case it propagates upward we handle
-                # it here too so the summary is still printed.
-                console.print("\n[yellow]Interrupted by user.[/yellow]")
-                results = completed
+            # The first Ctrl+C stops after the running batch; a second one aborts.
+            with cooperative_shutdown() as stop_event:
+                try:
+                    results = process_items(
+                        item_ids,
+                        on_progress=_on_progress,
+                        timeout_per_item=timeout,
+                        stop_event=stop_event,
+                    )
+                except KeyboardInterrupt:
+                    # process_items normally catches it itself; handled here too so the
+                    # summary is still printed if it propagates.
+                    results = []
+            stopped = stop_event.is_set()
+            # After an abort process_items returns no results; keep the items already
+            # reported through the progress callback.
+            if len(results) < len(completed):
+                results = list(completed)
 
         # ------------------------------------------------------------------
         # Persist results (stub)
@@ -192,6 +201,10 @@ def process(
     # ------------------------------------------------------------------
     # Summary
     # ------------------------------------------------------------------
+    if stopped:
+        console.print(
+            f"\n[yellow]Stopped on request after {len(results)} of {num_tasks} items.[/yellow]"
+        )
     _print_summary(results, num_tasks)
 
     logger.info(
@@ -199,6 +212,8 @@ def process(
         extra={"completed": len(results), "successes": len(successes), "failures": len(failures)},
     )
 
+    if stopped:
+        raise typer.Exit(code=_EXIT_STOPPED)
     if failures:
         raise typer.Exit(code=1)
 
