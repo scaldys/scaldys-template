@@ -74,6 +74,10 @@
 
 **Fixed**
 
+  - ``process`` no longer shows its progress bar when the output is not a
+    terminal (a finished bar was printed at the end) or when ``NO_COLOR`` is
+    set (the spinner and bar were animated without colour).  The per-item
+    lines still report the progress.
   - On Windows, ``analyze`` crashed with ``UnicodeEncodeError`` when its
     output was redirected to a file or pipe: Python encodes redirected output
     with the ANSI code page (such as cp1252), which has no ``→``.  Every

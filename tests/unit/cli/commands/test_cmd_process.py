@@ -12,10 +12,16 @@ Patterns demonstrated
 
 from __future__ import annotations
 
+import io
+from collections.abc import Callable
+
 import pytest
+from rich.console import Console
+from rich.text import Text
 from typer.testing import CliRunner
 
 from scaldys_template.cli.cli import app
+from scaldys_template.cli.commands import cmd_process
 from scaldys_template.cli.commands.cmd_process import _print_summary
 from scaldys_template.core.async_processor import ProcessingResult
 
@@ -125,3 +131,63 @@ class TestProcessCommand:
         runner.invoke(app, ["process", "--num-tasks", "3", "--timeout", "2.5"])
         call_kwargs = mock_pi.call_args.kwargs
         assert call_kwargs.get("timeout_per_item") == pytest.approx(2.5)
+
+
+# ---------------------------------------------------------------------------
+# Progress bar: only on a terminal, and not when NO_COLOR is set
+# ---------------------------------------------------------------------------
+
+
+def _report_every_item(
+    item_ids: list[int],
+    on_progress: Callable[[ProcessingResult], None] | None = None,
+    **kwargs: object,
+) -> list[ProcessingResult]:
+    """Stand in for process_items: every item succeeds and is reported."""
+    results = [ProcessingResult(item_id=i, value=float(i), elapsed_ms=5.0) for i in item_ids]
+    for result in results:
+        if on_progress is not None:
+            on_progress(result)
+    return results
+
+
+class TestProgressBar:
+    @pytest.mark.parametrize(
+        ("terminal", "no_color", "bar_shown"),
+        [
+            pytest.param(True, False, True, id="terminal"),
+            pytest.param(True, True, False, id="terminal-NO_COLOR"),
+            pytest.param(False, False, False, id="redirected"),
+        ],
+    )
+    def test_bar_only_on_a_terminal_without_no_color(
+        self,
+        isolated_app_location,
+        mocker,
+        monkeypatch: pytest.MonkeyPatch,
+        terminal: bool,
+        no_color: bool,
+        bar_shown: bool,
+    ) -> None:
+        monkeypatch.delenv("FORCE_COLOR", raising=False)
+        if no_color:
+            monkeypatch.setenv("NO_COLOR", "1")
+        else:
+            monkeypatch.delenv("NO_COLOR", raising=False)
+        out = io.StringIO()
+        # Console reads NO_COLOR when it is created, as the module's console does at start-up.
+        monkeypatch.setattr(cmd_process, "console", Console(file=out, force_terminal=terminal))
+        mocker.patch(
+            "scaldys_template.cli.commands.cmd_process.process_items",
+            side_effect=_report_every_item,
+        )
+
+        result = runner.invoke(app, ["process", "--num-tasks", "3"])
+
+        assert result.exit_code == 0, result.output
+        # Plain text: on a terminal Rich adds colour codes, also inside "[3/3]".
+        text = Text.from_ansi(out.getvalue()).plain
+        assert ("Processing items..." in text) is bar_shown
+        # The per-item lines are the plain-text progress and always appear.
+        assert "[3/3]" in text
+        assert "item     3" in text

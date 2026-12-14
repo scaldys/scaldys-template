@@ -9,7 +9,8 @@ Demonstrates how a CLI command orchestrates several advanced core patterns:
     (via core.async_processor.process_items)
   - Opening a database connection for the lifetime of the command
     (via core.database.DatabaseConnection + transaction)
-  - Progress reporting via a callback with Rich progress bar
+  - Progress reporting via a callback: one line per item, plus a Rich progress bar on a
+    terminal when NO_COLOR is not set
   - Graceful handling of partial results on KeyboardInterrupt
   - Structured logging of per-command metrics
   - Appropriate exit code (1) when any items fail
@@ -152,6 +153,9 @@ def process(
             TextColumn("[progress.percentage]{task.percentage:>3.0f}%"),
             TimeElapsedColumn(),
             console=console,
+            # No animated bar when the output is redirected or NO_COLOR is set; the
+            # per-item lines below still report the progress.
+            disable=not console.is_terminal or console.no_color,
         ) as progress:
             task_id = progress.add_task("Processing items...", total=num_tasks)
 

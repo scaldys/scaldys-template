@@ -156,5 +156,3 @@ Analyzer computes in a worker thread and passes results to the Tk main thread th
   numpy; the package root does not load the CLI), not by a tool such as import-linter.
 - `tk/` is type-checked in basic mode only: most of its strict-mode errors come from
   ttkbootstrap, which ships no types.
-- The Rich progress display of `process` is not yet disabled when the output is not a
-  terminal or `NO_COLOR` is set.

@@ -167,7 +167,7 @@ decouples the pipeline from the presentation layer:
 .. code-block:: python
 
     # In cmd_process.py:
-    with Progress(...) as progress:
+    with Progress(..., disable=not console.is_terminal or console.no_color) as progress:
         task = progress.add_task("Processing…", total=num_tasks)
         def update(result: ProcessingResult) -> None:
             progress.advance(task)
