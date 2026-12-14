@@ -6,6 +6,36 @@ please see the [CHANGELOG](./CHANGELOG).
 
 ---
 
+## [0.50.0] - 2026-12-15
+
+This release brings the template in line with **scaldys-project 0.60.0** and the
+**scaldys-ai** guidance for AI coding agents, and fixes several bugs in the
+reference application that every new project inherits.
+
+- **Tooling Update**: Requires `scaldys-project` 0.60.0 or later.
+- **AI Agent Instructions**: `AGENTS.md`, `CLAUDE.md` and Claude Code settings
+  from scaldys-ai v0.1.5, with a project-specific section on the architecture
+  and its dependency rules.
+- **Stricter Checks**: pyright in strict mode for the CLI, core and shared
+  code; ruff checks NumPy docstrings; CI runs every check on every branch,
+  builds both guides with warnings as errors, and audits the dependencies for
+  known vulnerabilities (`uv audit`).
+- **Ctrl+C During `process`**: The first Ctrl+C now finishes the running batch
+  and keeps its results; a second one aborts. Before, every result was lost.
+- **Windows Output**: Commands no longer crash with `UnicodeEncodeError` when
+  their output is redirected to a file or pipe.
+- **Settings and Paths**: Settings are read once per run and written only by
+  `settings log`, in UTF-8; the GUI now uses the same data directory as the
+  CLI.
+- **Plain Output**: `process` shows no progress bar when its output is not a
+  terminal or `NO_COLOR` is set.
+- **Packaging**: The PyInstaller hooks ship inside the package, so PyInstaller
+  finds them wherever it is installed.
+- **Documentation**: A design document and Architecture Decision Records
+  (`docs/design/`, `docs/adr/`) explain how the application is built and why.
+
+---
+
 ## [0.40.0] - 2026-12-06
 
 This release brings the template in line with **scaldys-project 0.50.0**, which

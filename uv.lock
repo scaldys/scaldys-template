@@ -1499,7 +1499,7 @@ windows = [
 
 [[package]]
 name = "scaldys-template"
-version = "0.40.0"
+version = "0.50.0"
 source = { editable = "." }
 dependencies = [
     { name = "art" },

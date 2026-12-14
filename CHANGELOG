@@ -25,8 +25,8 @@
     !
 
 
-[Unreleased]
-============
+[0.50.0] - 2026-12-15
+=====================
 
 **Added**
 
@@ -62,6 +62,38 @@
     guide is published, as before.
   - ruff checks docstrings (``D`` rules, NumPy convention); tests may omit
     docstrings, but those they have follow the same format.
+  - Faster start-up: importing the CLI no longer loads numpy; ``analyze``
+    imports the signal engine when it runs (a test keeps it that way).
+  - Each module logs to ``logging.getLogger(__name__)`` (a child of the
+    package logger that ``setup_logging()`` configures), except
+    ``__main__.py``; log calls pass their values as arguments, not
+    f-strings.
+  - No ``# type: ignore`` left: 14 of the 29 were unnecessary, the others
+    are fixed at their cause (precise types for the toolbar's application
+    and the title-bar window, ``tkinter.messagebox`` imported, Windows-only
+    code behind ``sys.platform`` checks, so pyright passes on Windows, Linux
+    and macOS).  Runtime checks raise ``TypeError``/``RuntimeError`` instead
+    of using ``assert``; loading parameters catches only ``OSError`` and
+    ``ValueError``, and each remaining broad ``except`` says why.
+  - Tests: every module sets ``pytestmark`` (``unit`` or ``integration``);
+    the marks are declared once, in ``pyproject.toml``.  The ``tk`` tests
+    mirror the package (``test_app.py``, ``test_utils.py``,
+    ``ui/test_navigation_frame.py``), and the ``tk/utils.py`` tests set the
+    platform explicitly, so they also pass on Linux.  The unused
+    ``temporary_test_directory`` and ``setup_test_data_if_not_exist``
+    fixtures are removed; ``asyncio_default_fixture_loop_scope`` is set.
+  - Requires ``scaldys-project`` 0.60.0 or later (was 0.50.0), which provides
+    ``ci audit`` and finds the PyInstaller hooks in the package.
+  - PyInstaller hooks: moved from ``packaging/hooks/`` into the package,
+    ``src/scaldys_template/_pyinstaller/hooks/``, so they ship in the wheel.
+    PyInstaller finds them through the new ``pyinstaller40`` entry point
+    ``hook-dirs`` (``scaldys_template._pyinstaller:get_hook_dirs``) wherever
+    the package is installed; an application that freezes the package as a
+    library needs no copy of them.  ``hooks/`` is package data, not a
+    package, so its hooks never become hidden imports.  It works with any
+    ``scaldys-project``: PyInstaller finds the hooks itself.  Tests: the
+    entry point, the package data, PyInstaller's discovery of the folder and
+    the hooks in the wheel.
 
 **Removed**
 
@@ -69,13 +101,12 @@
     exported ``export``, ``process``, ``ARG_TYPE_LOG_LEVEL`` and
     ``ARG_TYPE_VERBOSE``, and importing any submodule (``core``, ``tk``)
     loaded the CLI, Typer and Rich first.  Import commands and argument
-    types from ``scaldys_template.cli.commands``.  ``AppLocation`` and
+    types from their modules, such as
+    ``scaldys_template.cli.commands.cmd_process``.  ``AppLocation`` and
     ``setup_logging`` are still exported, now through ``__all__``.
-
   - The ``_setup_asyncio_policy()`` start-up step: Python has used the
     Proactor event loop on Windows by default since 3.8, so the step did
     nothing, and ``asyncio.set_event_loop_policy`` is deprecated in 3.14.
-
   - ``src/scaldys_template.py`` and the ``__main__`` block of
     ``cli/cli.py``: both started the CLI without the lifecycle set-up of
     ``__main__.py`` (logging, signal handling, shutdown).  Use
@@ -105,8 +136,8 @@
     batches.  Now the first Ctrl+C lets the running batch finish and keeps
     the results; a second one aborts.  ``process`` reports "Stopped on
     request after N of M items" and exits with code 130.  Commands without a
-    stop point still end on the first Ctrl+C.  Use ``common.shutdown.cooperative_shutdown()``
-    for new long-running work.
+    stop point still end on the first Ctrl+C.  Use
+    ``common.shutdown.cooperative_shutdown()`` for new long-running work.
   - Loading the settings no longer writes: ``AppSettings`` used to create
     the settings directory and file on every first load, even for commands
     that only read them.  Only ``settings log`` (``save()``) writes now; it
@@ -126,47 +157,12 @@
     ``stop_event`` parameter, and ``core/`` no longer imports the entry
     point.
 
-**Changed**
-
-  - Faster start-up: importing the CLI no longer loads numpy; ``analyze``
-    imports the signal engine when it runs (a test keeps it that way).
-  - Each module logs to ``logging.getLogger(__name__)`` (a child of the
-    package logger that ``setup_logging()`` configures), except
-    ``__main__.py``; log calls pass their values as arguments, not
-    f-strings.
-  - No ``# type: ignore`` left: 14 of the 29 were unnecessary, the others
-    are fixed at their cause (precise types for the toolbar's application
-    and the title-bar window, ``tkinter.messagebox`` imported, Windows-only
-    code behind ``sys.platform`` checks, so pyright passes on Windows, Linux
-    and macOS).  Runtime checks raise ``TypeError``/``RuntimeError`` instead
-    of using ``assert``; loading parameters catches only ``OSError`` and
-    ``ValueError``, and each remaining broad ``except`` says why.
-  - Tests: every module sets ``pytestmark`` (``unit`` or ``integration``);
-    the marks are declared once, in ``pyproject.toml``.  The ``tk`` tests
-    mirror the package (``test_app.py``, ``test_utils.py``,
-    ``ui/test_navigation_frame.py``), and the ``tk/utils.py`` tests set the
-    platform explicitly, so they also pass on Linux.  The unused
-    ``temporary_test_directory`` and ``setup_test_data_if_not_exist``
-    fixtures are removed; ``asyncio_default_fixture_loop_scope`` is set.
-  - Requires ``scaldys-project`` 0.60.0 or later (was 0.50.0), which provides
-    ``ci audit`` and finds the PyInstaller hooks in the package.
-
-  - PyInstaller hooks: moved from ``packaging/hooks/`` into the package,
-    ``src/scaldys_template/_pyinstaller/hooks/``, so they ship in the wheel.
-    PyInstaller finds them through the new ``pyinstaller40`` entry point
-    ``hook-dirs`` (``scaldys_template._pyinstaller:get_hook_dirs``) wherever
-    the package is installed; an application that freezes the package as a
-    library needs no copy of them.  ``hooks/`` is package data, not a
-    package, so its hooks never become hidden imports.  It works with any
-    ``scaldys-project``: PyInstaller finds the hooks itself.  Tests: the entry point, the package data, PyInstaller's
-    discovery of the folder and the hooks in the wheel.
-
 **Docs**
 
   - Design document ``docs/design/architecture.md`` (goals, requirements,
     dependency rules, start-up, settings, GUI process) and Architecture
-    Decision Records ``docs/adr/0001`` to ``0008``, linked from the
-    developer guide; ``docs/README.md`` indexes the documentation.
+    Decision Records ``docs/adr/0001`` to ``0009`` (all accepted), linked
+    from the developer guide; ``docs/README.md`` indexes the documentation.
   - NumPy-style docstrings throughout: every module, public class and
     function has one, with ``Parameters``/``Returns`` sections (the one
     Google-style docstring is converted).  Typer commands are the declared
@@ -179,6 +175,9 @@
     in no table of contents, rendered empty (autodoc is not enabled) and
     covered 12 of the 35 modules. The *Module Index* link goes with them.
   - Both guides build without warnings: title over- and underlines fixed.
+  - The *Project Layout* page lists every module (the ``tk`` package,
+    ``cmd_analyze``, ``cmd_gui`` and the signal modules were missing), the
+    current tests and repository files, and where the guides are built.
   - The link to the ``scaldys-project`` configuration reference points to
     its new address (``/topics/configuration.html``).
 
