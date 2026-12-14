@@ -73,6 +73,8 @@ Prerequisites
 - A PyPI API token for your project (see Step 1)
 - ``scaldys-project build all`` has been run and ``dist/`` contains a binary
   wheel
+- On GitHub: the ``github-pages`` environment allows ``v*`` tags to deploy
+  (once per repository, see :ref:`github_pages_tag_rule`)
 
 
 Step 1 — PyPI API Token
@@ -247,12 +249,37 @@ GitHub Actions or ``web`` on GitLab CI/CD)::
 
 Jobs:
 
-- **deploy-docs** (GitHub Actions) — builds the User Guide (``docs/user_guide/source``)
-  with Sphinx into ``build/user_guide/html``, packages the artifact, and deploys it to
-  GitHub Pages.
+- **deploy-docs** (GitHub Actions) — builds both guides with Sphinx, with warnings
+  as errors (``-W``), then packages the User Guide (``build/user_guide/html``) and
+  deploys it to GitHub Pages.  The developer guide is built only as a check.
 - **pages** (GitLab CI/CD) — builds the User Guide into ``build/user_guide/html``,
   moves the output into the reserved ``public/`` directory, and automatically publishes it
   to GitLab Pages.
+
+.. _github_pages_tag_rule:
+
+Allow release tags to deploy to GitHub Pages
+--------------------------------------------
+
+When GitHub Pages is set to deploy from GitHub Actions, GitHub creates the
+``github-pages`` environment with a rule that lets only the default branch
+deploy.  ``docs.yml`` runs on a tag, so the first release of a new repository
+fails with::
+
+    Tag "v1.0.0" is not allowed to deploy to github-pages due to environment protection rules.
+    The deployment was rejected or didn't satisfy other protection rules.
+
+Allow the release tags once per repository:
+
+1. Open **Settings → Environments → github-pages**.
+2. Under **Deployment branches and tags**, keep the existing rule for the
+   default branch and choose **Add deployment branch or tag rule**.
+3. Select **Ref type: Tag**, enter the pattern ``v*`` and save.
+
+Then deploy the release that failed: re-run its job from the **Actions** tab,
+or start **Deploy Documentation** with **Run workflow** and pick the tag as
+the ref.  GitLab needs no such step: its ``pages`` job is not restricted by
+default.
 
 
 .. _testpypi_dry_run_template:
