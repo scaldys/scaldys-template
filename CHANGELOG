@@ -36,6 +36,18 @@
     "not allowed to deploy to github-pages due to environment protection
     rules".  It also says that the documentation job builds both guides.
 
+**Changed**
+
+  - CI (GitHub) spends fewer minutes: a push to a branch runs one Linux job
+    (lint, format, types and tests), and a push to ``main`` nothing. Windows,
+    macOS (in public repositories), the guides and the audit run on release
+    candidates (``v<x.y.z>-rc<n>``), on releases and on a manual start; the
+    audit also runs every week.
+  - A GitHub Release is created only after full CI has passed.
+  - The release and documentation workflows (GitHub and GitLab) run on
+    ``v<x.y.z>`` tags only, no longer on any ``v*`` tag, so that a release
+    candidate releases nothing.
+
 
 [0.50.0] - 2026-12-15
 =====================

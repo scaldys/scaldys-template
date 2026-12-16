@@ -55,12 +55,14 @@ Overview
 
 Release workflow at a glance::
 
-    scaldys-project build all           # 1. compile + package
-    scaldys-project publish             # 2. upload binary wheel to PyPI
-    git tag v1.0.0 && git push origin v1.0.0 # 3. trigger Release and Pages documentation deployment
+    git tag v1.0.0-rc1 && git push origin v1.0.0-rc1 # 1. full CI
+    scaldys-project build all           # 2. compile + package
+    scaldys-project publish             # 3. upload binary wheel to PyPI
+    git tag v1.0.0 && git push origin v1.0.0 # 4. trigger Release and Pages documentation deployment
 
-CI (``ci.yml``) runs on every push and pull request: lint, format check, type
-checking, and tests across platforms.  The build and publish steps are
+CI (``ci.yml``) runs lint, format check, type checking and the tests on Linux
+for every push to a branch, and everything, also on Windows, for a release
+candidate.  The build and publish steps are
 deliberately absent — the binary wheel can only be produced by the local
 pipeline.
 
@@ -163,8 +165,14 @@ Before a release:
 
        git commit -am "Release v1.0.0"
 
-4. Run Steps 2 and 3 above to build and publish the wheel.
-5. Push a version tag to trigger the GitHub/GitLab Release and Pages documentation deployment::
+4. Tag the commit as a release candidate, which runs full CI and releases
+   nothing.  Go on when it is green; after a correction, tag ``-rc2``::
+
+       git tag v1.0.0-rc1
+       git push origin v1.0.0-rc1
+
+5. Run Steps 2 and 3 above to build and publish the wheel.
+6. Push a version tag to trigger the GitHub/GitLab Release and Pages documentation deployment::
 
        git tag v1.0.0
        git push origin v1.0.0
@@ -181,8 +189,10 @@ Workflow files
 ci.yml / .gitlab-ci.yml
 -----------------------
 
-GitHub Actions (``ci.yml``) and GitLab CI/CD (``.gitlab-ci.yml``) run on every
-push and pull request (GitHub) or merge request (GitLab)::
+On GitHub, a push to a branch (except ``main``) or a pull request runs the job
+**linux** only.  All jobs run on a release candidate (tag ``v<x.y.z>-rc<n>``), on a
+release (``release.yml`` calls this workflow) and on a manual start.  GitLab CI/CD
+(``.gitlab-ci.yml``) runs its jobs on every push and merge request::
 
     .github/workflows/ci.yml
     .gitlab/ci/code_quality.yml
@@ -190,9 +200,13 @@ push and pull request (GitHub) or merge request (GitLab)::
 
 Jobs:
 
-- **code_quality** — ``ruff check``, ``ruff format --diff`` (on GitHub), mdformat,
-  ``pyright``, and lock file check.
-- **test** — ``pytest --cov`` on Ubuntu, macOS, and Windows (GitHub only).
+- **linux** (GitHub) — lock file check, ``ruff check``, ``ruff format --diff``,
+  mdformat, ``pyright`` and ``pytest --cov``.  On GitLab, the jobs
+  **code_quality** and **test**.
+- **windows**, **macos** (GitHub) — ``pytest --cov``.  macOS runs only in a public
+  repository: in a private one, its minutes cost about ten times those of Linux.
+- **docs** — both guides, with warnings as errors.
+- **audit** — ``uv audit`` on the locked dependencies; on GitHub also every week.
 
 No build or publish step is present in CI.  The binary wheel requires the local
 ``scaldys-project`` pipeline and cannot be reproduced in CI.
@@ -200,7 +214,9 @@ No build or publish step is present in CI.  The binary wheel requires the local
 release.yml / .gitlab/ci/release.yml
 ------------------------------------
 
-Runs when a ``v*`` tag is pushed::
+Runs when a version tag ``v<x.y.z>`` is pushed, not for a release candidate.  On
+GitHub, the job **ci** runs every job of ``ci.yml`` first, and no release is created
+if one fails::
 
     .github/workflows/release.yml
     .gitlab/ci/release.yml
@@ -211,10 +227,14 @@ Runs when a ``v*`` tag is pushed::
     on:
       push:
         tags:
-          - v*
+          - 'v[0-9]+.[0-9]+.[0-9]+'
     jobs:
+      ci:
+        uses: ./.github/workflows/ci.yml
+        secrets: inherit
       github_release:
         name: Create GitHub Release
+        needs: [ci]
         runs-on: ubuntu-latest
         permissions:
           contents: write
@@ -233,7 +253,7 @@ Runs when a ``v*`` tag is pushed::
     # GitLab
     release:
       rules:
-        - if: $CI_COMMIT_TAG =~ /^v/
+        - if: $CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+$/
 
 These workflows create a GitHub/GitLab Release with release notes.
 They do **not** build or publish to PyPI.
@@ -241,7 +261,7 @@ They do **not** build or publish to PyPI.
 docs.yml / .gitlab/ci/pages.yml
 -------------------------------
 
-Runs when a ``v*`` tag is pushed or triggered manually (``workflow_dispatch`` on
+Runs when a version tag ``v<x.y.z>`` is pushed or triggered manually (``workflow_dispatch`` on
 GitHub Actions or ``web`` on GitLab CI/CD)::
 
     .github/workflows/docs.yml

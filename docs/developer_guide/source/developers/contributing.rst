@@ -191,16 +191,22 @@ CI/CD Workflows
 GitHub Actions and GitLab CI/CD workflows are included:
 
 ``ci.yml`` / ``.gitlab-ci.yml``
-    Runs on every push and pull request (GitHub) or merge request (GitLab).
-    Executes ruff, pyright, and ``pytest``, and audits the locked dependencies
-    with ``uv audit`` in a job of its own.
+    On GitHub, a push to a branch (except ``main``) or a pull request runs one
+    Linux job: ruff, mdformat, pyright and ``pytest``. *Full CI* also runs the
+    tests on Windows (and on macOS in a public repository), builds both guides
+    and audits the locked dependencies with ``uv audit``: on a release
+    candidate (tag ``v<x.y.z>-rc<n>``), on a release and on a manual start. The
+    audit also runs every week. This keeps within the limited minutes of a
+    private repository. GitLab runs all its jobs on every push and merge
+    request.
 
 ``release.yml`` / ``.gitlab/ci/release.yml``
-    Triggered by a version tag push (``v*``).  Creates a GitHub/GitLab
-    Release with release notes. See :ref:`publishing_guide` for details.
+    Triggered by a version tag push (``v<x.y.z>``, not a release candidate).
+    On GitHub, runs full CI first.  Creates a GitHub/GitLab Release with
+    release notes. See :ref:`publishing_guide` for details.
 
 ``docs.yml`` / ``.gitlab/ci/pages.yml``
-    Triggered by a version tag push (``v*``) or manual workflow dispatch / web trigger.
+    Triggered by a version tag push (``v<x.y.z>``) or manual workflow dispatch / web trigger.
     Builds the User Guide with Sphinx and publishes it to GitHub Pages or GitLab Pages.
     See :ref:`publishing_guide` for details.
 

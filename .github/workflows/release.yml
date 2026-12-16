@@ -7,16 +7,25 @@ name: Release
 # Release workflow:
 #   1. scaldys-project build all    → binary wheel in dist/ + Windows installer
 #   2. scaldys-project publish      → upload binary wheel to PyPI
-#   3. git tag v<version> && git push --tags  → triggers this workflow
+#   3. git tag v<version> && git push origin v<version>  → triggers this workflow
+#
+# Every check of ci.yml runs first, and no release is created if one fails. Tag a release
+# candidate before (v<version>-rc1): it runs the same checks, and releases nothing.
 
 on:
   push:
     tags:
-      - v*
+      - 'v[0-9]+.[0-9]+.[0-9]+'
 
 jobs:
+  ci:
+    name: Full CI
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+
   github_release:
     name: Create GitHub Release
+    needs: [ci]
     runs-on: ubuntu-latest
     permissions:
       contents: write
