@@ -1,6 +1,6 @@
 [project]
 name = "scaldys-template"
-version = "0.50.0"
+version = "0.50.1"
 authors = [
   { name="scaldys-template", email="scaldys@scaldys.net" },
 ]
@@ -68,7 +68,7 @@ dev = [
     "pytest-cov>=7.1.0",
     "pytest-mock>=3.17.0",
     "ruff>=0.17.8",
-    "scaldys-project[cython,docs,windows]>=0.60.0",
+    "scaldys-project[cython,docs,windows]>=0.60.1",
     "sphinx>=9.2.0",
     "sphinx-lint>=1.1.0",
     "sphinx-rtd-theme>=3.1.1",
@@ -84,6 +84,13 @@ markers = [
     "slow: Tests that take significant time (excluded from fast CI runs)",
     "svg: Tests that require tksvg or native Tk 8.7+ SVG support",
 ]
+
+[tool.uv.audit]
+# GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940, pillow 13.0.0): integer division and modulo in
+# ImageMath can crash the process. Neither this project nor its dependencies use
+# ImageMath, and no fixed version exists yet; the entry lapses once there is one.
+# Review by 2027-01-31.
+ignore-until-fixed = ["GHSA-rr9w-vmjp-9cg9"]
 
 #[tool.uv.sources]
 #scaldys-project = { path = "../../scaldys-project", editable = true }

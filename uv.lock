@@ -1475,16 +1475,16 @@ wheels = [
 
 [[package]]
 name = "scaldys-project"
-version = "0.60.0"
+version = "0.60.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "packaging" },
     { name = "rich" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/8e/31/4b1645120cbecb928dee0be042757f39e59fe76dc7db861352f215d3a3c2/scaldys_project-0.60.0.tar.gz", hash = "sha256:7bf54258eebadbe6f29cdc6fdb9b8800292cca1c156d8bb000ea339ef54a9e5a", size = 83033, upload-time = "2026-12-14T20:33:21.582Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/64/89/c136e8d2d12f0ff905efc205340b01b4721c0641ebc9c99d3b84b90eef5e/scaldys_project-0.60.1.tar.gz", hash = "sha256:cad532cee784c6ef914ce5897b1918f48fca33bc1c63cd17913187c00c822793", size = 83111, upload-time = "2026-12-22T07:50:56.627Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/fd/62/326914634feac1af2302177b9b3ab451a9cd3681498192639bf54f455b00/scaldys_project-0.60.0-py3-none-any.whl", hash = "sha256:ef7ded37f564201cd483443412fb64310f0fb9cd04074f3c16b3b57426d099b0", size = 98974, upload-time = "2026-12-14T20:33:20.737Z" },
+    { url = "https://files.pythonhosted.org/packages/14/99/d6b30ccba14ad8cc97db77e85bbcfcac846173db9eb3586f3144866ade1a/scaldys_project-0.60.1-py3-none-any.whl", hash = "sha256:1df9319dddf7f5f446596746afede2e993e96fc9fe59f864e7e1e93a40b8a2bb", size = 98989, upload-time = "2026-12-22T07:50:55.752Z" },
 ]
 
 [package.optional-dependencies]
@@ -1502,7 +1502,7 @@ windows = [
 
 [[package]]
 name = "scaldys-template"
-version = "0.50.0"
+version = "0.50.1"
 source = { editable = "." }
 dependencies = [
     { name = "art" },
@@ -1568,7 +1568,7 @@ dev = [
     { name = "pytest-cov", specifier = ">=7.1.0" },
     { name = "pytest-mock", specifier = ">=3.17.0" },
     { name = "ruff", specifier = ">=0.17.8" },
-    { name = "scaldys-project", extras = ["cython", "docs", "windows"], specifier = ">=0.60.0" },
+    { name = "scaldys-project", extras = ["cython", "docs", "windows"], specifier = ">=0.60.1" },
     { name = "sphinx", specifier = ">=9.2.0" },
     { name = "sphinx-lint", specifier = ">=1.1.0" },
     { name = "sphinx-rtd-theme", specifier = ">=3.1.1" },

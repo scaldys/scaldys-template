@@ -25,10 +25,21 @@
     !
 
 
-[Unreleased]
-============
+[0.50.1] - 2026-12-22
+=====================
+
+**Security**
+
+  - Updated the locked dependencies, among them ``docutils`` 0.23.2 (was
+    0.22.4), following the security advisory on TeX injection in its LaTeX
+    writer through image URIs.
+  - The dependency audit ignores GHSA-rr9w-vmjp-9cg9 (``pillow`` 13.0.0,
+    ``ImageMath``) until a fixed version exists: neither the template nor its
+    dependencies use ``ImageMath``.  Review by 2027-01-31.
 
 **Docs**
+
+  - The README explains how to upgrade the dependencies.
 
   - The publishing guide explains how to let ``v*`` tags deploy to GitHub
     Pages: GitHub's default ``github-pages`` environment allows only the
@@ -47,6 +58,13 @@
   - The release and documentation workflows (GitHub and GitLab) run on
     ``v<x.y.z>`` tags only, no longer on any ``v*`` tag, so that a release
     candidate releases nothing.
+  - Raised the minimum versions of the dependencies: ``click`` 8.5.1,
+    ``lxml`` 6.2.1, ``numpy`` 2.5.5, ``platformdirs`` 4.16.0, ``pydantic``
+    2.14.4, ``ttkbootstrap`` 2.2.8 and ``typer`` 0.29.5; for development,
+    ``pytest-asyncio`` 1.5.0, ``ruff`` 0.17.8, ``sphinx-lint`` 1.1.0 and
+    ``sphinx-rtd-theme`` 3.1.1.
+  - Requires ``scaldys-project`` 0.60.1 or later (was 0.60.0).
+  - Agent instructions updated to scaldys-ai v0.1.7 (was v0.1.5).
 
 
 [0.50.0] - 2026-12-15

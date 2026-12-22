@@ -6,6 +6,24 @@ please see the [CHANGELOG](./CHANGELOG).
 
 ---
 
+## [0.50.1] - 2026-12-22
+
+This maintenance release updates the dependencies after a security advisory and
+reduces the CI minutes a project uses.
+
+- **Security**: `docutils` is updated to 0.23.2, following the advisory on TeX
+  injection in its LaTeX writer through image URIs. The other dependencies are
+  updated too.
+- **Tooling Update**: Requires `scaldys-project` 0.60.1 or later.
+- **Leaner CI**: On GitHub, a push to a branch runs one Linux job. Full CI runs
+  on release candidates (`v<x.y.z>-rc<n>`) and releases, and a GitHub Release is
+  created only after it has passed.
+- **AI Agent Instructions**: Updated to scaldys-ai v0.1.7.
+- **Documentation**: The publishing guide explains how to let release tags
+  deploy to GitHub Pages; the README explains how to upgrade the dependencies.
+
+---
+
 ## [0.50.0] - 2026-12-15
 
 This release brings the template in line with **scaldys-project 0.60.0** and the
