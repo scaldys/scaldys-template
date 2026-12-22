@@ -355,6 +355,28 @@ uv run sphinx-build docs/user_guide/source docs/_build
 | `integration` | Full CLI invocations via `CliRunner`, real file I/O in `tmp_path` | ~10 s |
 | `slow` | Tests that run the real async pipeline with simulated latency | included in `integration` |
 
+
+### Upgrading dependencies
+
+To automatically "bump" the version constraints in `pyproject.toml` to their
+latest versions, you have two primary options:
+
+1. **Recommended: `uv-upgrade`**\
+   The community-developed `uv-upgrade` tool specifically handles this workflow.
+   You can run it without permanent installation using `uvx`:
+
+   ```bash
+   uvx --from uv-upgrade uvup.exe
+   ```
+
+1. **Native `uv` Workflow**\
+   You can update specific packages manually using `uv add <package>`. To update
+   the lockfile (`uv.lock`) while respecting your current constraints, use:
+
+   ```bash
+   uv lock --upgrade
+   ```
+
 ### Publishing to PyPI
 
 This template supports trusted publishing to PyPI using GitHub Actions:
