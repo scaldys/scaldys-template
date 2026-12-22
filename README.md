@@ -355,7 +355,6 @@ uv run sphinx-build docs/user_guide/source docs/_build
 | `integration` | Full CLI invocations via `CliRunner`, real file I/O in `tmp_path` | ~10 s |
 | `slow` | Tests that run the real async pipeline with simulated latency | included in `integration` |
 
-
 ### Upgrading dependencies
 
 To automatically "bump" the version constraints in `pyproject.toml` to their
